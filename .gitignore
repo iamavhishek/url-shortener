@@ -1,0 +1,6 @@
+.env
+node_modules/
+dist/
+shortener
+.DS_Store
+data/

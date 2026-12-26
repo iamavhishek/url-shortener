@@ -1,0 +1,327 @@
+@import "tailwindcss";
+
+:root {
+  --page: #f6f7f9;
+  --surface: #ffffff;
+  --line: #e4e6eb;
+  --text: #1a1c23;
+  --text-2: #5b6070;
+  --accent: #1257e0;
+  --accent-hover: #0d46b8;
+  --accent-tint: #edf3fe;
+  --positive: #13734b;
+  --negative: #b42335;
+  --hover: #f8f9fb;
+  --radius-panel: 8px;
+  --radius-control: 6px;
+  --control-h: 36px;
+  --font-sans: "Geist Variable", sans-serif;
+}
+@media (max-width: 740px) {
+  :root {
+    --control-h: 40px;
+  }
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-weight: 500;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+svg.lucide {
+  flex-shrink: 0;
+}
+button svg,
+li svg {
+  width: 16px;
+  height: 16px;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.wordmark span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: #fff;
+}
+.wordmark svg {
+  width: 16px;
+  height: 16px;
+}
+
+.primary,
+.copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--control-h);
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.primary {
+  background: var(--accent);
+  color: #fff;
+}
+.primary:hover {
+  background: var(--accent-hover);
+  color: #fff;
+}
+.copy {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+}
+.copy:hover {
+  background: var(--page);
+  color: var(--text);
+}
+
+.panel,
+.sheet,
+dialog {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.panel {
+  padding: 24px;
+}
+dialog {
+  width: min(416px, 100% - 32px);
+  margin: auto;
+  padding: 24px;
+  color: var(--text);
+  box-shadow:
+    0 8px 24px rgba(26, 28, 35, 0.12),
+    0 2px 6px rgba(26, 28, 35, 0.06);
+}
+dialog::backdrop {
+  background: rgba(26, 28, 35, 0.4);
+}
+
+.field {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+}
+label.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--control-h);
+  padding: 0 12px;
+}
+label.field span {
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.field svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-2);
+}
+input.field {
+  display: block;
+  height: var(--control-h);
+  padding: 0 12px;
+}
+.field:focus-within,
+input.field:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 14px;
+}
+input.field:focus {
+  outline: 2px solid var(--accent);
+}
+.field button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  border-radius: var(--radius-control);
+  color: var(--text-2);
+}
+.field button:hover {
+  background: var(--page);
+  color: var(--text);
+}
+input::placeholder {
+  color: #8a8f9c;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-h);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.toggle:hover {
+  color: var(--text);
+}
+.toggle svg {
+  width: 16px;
+  height: 16px;
+}
+.rotate-180 {
+  transform: rotate(180deg);
+}
+
+[role="alert"] {
+  margin-top: 8px;
+  color: var(--negative);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.dialog-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+}
+.dialog-sub,
+.dialog-note {
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 20px;
+}
+.auth-form {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.form-label {
+  display: grid;
+  gap: 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.auth-form .primary {
+  width: 100%;
+}
+.switch-auth {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+}
+.switch-auth:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 740px) {
+  .panel {
+    padding: 16px;
+  }
+  .wordmark svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
