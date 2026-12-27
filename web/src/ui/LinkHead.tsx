@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import type { Link, SampleLink } from "../types.ts";
+import BlockedBadge from "./BlockedBadge.tsx";
 import LinkMenu from "./LinkMenu.tsx";
 import ShareButtons from "./ShareButtons.tsx";
 import SiteIcon from "./SiteIcon.tsx";
@@ -35,8 +36,9 @@ export default function LinkHead({
         </button>
         <SiteIcon url={link.url} sample={sample} />
         <div className="page-title">
-          <h1>/s/{link.code}</h1>
+          <h1>/{link.code}</h1>
           {sample && <span className="sample-badge">Sample data</span>}
+          {!sample && link.blocked && <BlockedBadge />}
           <p className="link-dest" title={link.url}>
             {sample ? (
               short
@@ -54,6 +56,7 @@ export default function LinkHead({
           <>
             <LinkMenu
               code={link.code}
+              blocked={link.blocked}
               tag={tag}
               onDeleted={onDeleted}
               bordered

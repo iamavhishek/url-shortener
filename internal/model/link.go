@@ -8,6 +8,7 @@ type Link struct {
 	Code    string    `json:"code"`
 	URL     string    `json:"url"`
 	Clicks  int64     `json:"clicks"`
+	Blocked bool      `json:"blocked"`
 	Created time.Time `json:"created"`
 	// Daily holds clicks for the last 14 UTC days including today, oldest first.
 	Daily []int64 `json:"daily"`

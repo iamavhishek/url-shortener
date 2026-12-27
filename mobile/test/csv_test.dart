@@ -19,7 +19,7 @@ void main() {
       '"Metric","Label","Clicks"',
       '"UTC day","2024-01-01","1"',
       '"UTC day","2024-01-02","2"',
-      '"Top links","/s/abc","1"',
+      '"Top links","/abc","1"',
       '"Referrers","Direct or unknown","2"',
     ].join('\r\n');
     expect(reportCsv(report), expected);

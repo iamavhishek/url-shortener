@@ -101,7 +101,7 @@ function headline(
   return [
     `${number(news.clicks)} new ${news.clicks === 1 ? "click" : "clicks"} since your last visit`,
     news.top && links.length > 1
-      ? `${seen} /s/${news.top.code} got the most, with ${number(news.top.clicks)}.`
+      ? `${seen} /${news.top.code} got the most, with ${number(news.top.clicks)}.`
       : seen,
   ];
 }
@@ -173,7 +173,7 @@ export default function Dashboard({ run, error, logout }: DashboardProps) {
   useEffect(() => navigate(path, true));
   useEffect(() => {
     const before = document.title;
-    document.title = `${page ? "/s/" + code : tab} · Snip`;
+    document.title = `${page ? "/" + code : tab} · Snip`;
     return () => {
       document.title = before;
     };
@@ -308,7 +308,7 @@ export default function Dashboard({ run, error, logout }: DashboardProps) {
                 {tab === "Home"
                   ? summary
                   : page
-                    ? `/s/${code} isn’t one of your links.`
+                    ? `/${code} isn’t one of your links.`
                     : about[tab]}
               </p>
             </div>

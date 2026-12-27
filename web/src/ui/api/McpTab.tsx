@@ -128,8 +128,8 @@ export default function McpTab(props: McpTabProps) {
           </dd>
           <dt>Limits</dt>
           <dd>
-            120 requests a minute and 100 new links an hour for your account,
-            shared with the API.
+            120 requests a minute for your account, shared with the API. You
+            can make as many links as you like.
           </dd>
         </dl>
       </section>

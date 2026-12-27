@@ -41,25 +41,35 @@ func (r *LinkRepository) Create(ctx context.Context, code, destination string, u
 func (r *LinkRepository) Destination(ctx context.Context, code string, event *model.Click) (string, error) {
 	var row *sql.Row
 	if event == nil {
-		row = r.db.QueryRowContext(ctx, "SELECT destination FROM links WHERE code=$1", code)
+		row = r.db.QueryRowContext(ctx, `
+ SELECT destination, blocked_at IS NOT NULL FROM links WHERE code=$1`, code)
 	} else {
+		// The block check and the click count share one statement, so a link
+		// blocked at the same time never records a click.
 		row = r.db.QueryRowContext(ctx, `
  WITH visited AS (
-    UPDATE links SET clicks=clicks+1 WHERE code=$1
+    UPDATE links SET clicks=clicks+1 WHERE code=$1 AND blocked_at IS NULL
     RETURNING code, destination, user_id
  ), recorded AS (
     INSERT INTO click_events(code,referrer,source,campaign,device,browser,os,automated,country,region,city,ai)
     SELECT code,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12 FROM visited WHERE user_id IS NOT NULL
  )
- SELECT destination FROM visited`, code, event.Referrer, event.Source, event.Campaign, event.Device, event.Browser, event.OS, event.Automated, event.Country, event.Region, event.City, event.AI)
+ SELECT destination, false AS blocked FROM visited
+ UNION ALL
+ SELECT destination, true FROM links WHERE code=$1 AND blocked_at IS NOT NULL`,
+			code, event.Referrer, event.Source, event.Campaign, event.Device, event.Browser, event.OS, event.Automated, event.Country, event.Region, event.City, event.AI)
 	}
 	var destination string
-	err := row.Scan(&destination)
+	var blocked bool
+	err := row.Scan(&destination, &blocked)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", ErrNotFound
 	}
 	if err != nil {
 		return "", err
+	}
+	if blocked {
+		return "", ErrBlocked
 	}
 	return destination, nil
 }
@@ -68,7 +78,7 @@ func (r *LinkRepository) Destination(ctx context.Context, code string, event *mo
 // Daily holds per-day click counts for the last 14 UTC days including today,
 // filled for all links with one grouped query.
 func (r *LinkRepository) ListByUser(ctx context.Context, userID int64) ([]model.Link, error) {
-	rows, err := r.db.QueryContext(ctx, `SELECT code,destination,clicks,created_at
+	rows, err := r.db.QueryContext(ctx, `SELECT code,destination,clicks,blocked_at IS NOT NULL,created_at
  FROM links WHERE user_id=$1 ORDER BY created_at DESC`, userID)
 	if err != nil {
 		return nil, err
@@ -76,7 +86,7 @@ func (r *LinkRepository) ListByUser(ctx context.Context, userID int64) ([]model.
 	items := []model.Link{}
 	for rows.Next() {
 		var item model.Link
-		if err := rows.Scan(&item.Code, &item.URL, &item.Clicks, &item.Created); err != nil {
+		if err := rows.Scan(&item.Code, &item.URL, &item.Clicks, &item.Blocked, &item.Created); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -146,8 +156,8 @@ func (r *LinkRepository) dailyCounts(ctx context.Context, userID int64, code str
 // Get returns one link owned by the user with its 14-day daily series.
 func (r *LinkRepository) Get(ctx context.Context, code string, userID int64) (model.Link, error) {
 	item := model.Link{Code: code, Daily: make([]int64, dailyDays)}
-	err := r.db.QueryRowContext(ctx, `SELECT destination,clicks,created_at
- FROM links WHERE code=$1 AND user_id=$2`, code, userID).Scan(&item.URL, &item.Clicks, &item.Created)
+	err := r.db.QueryRowContext(ctx, `SELECT destination,clicks,blocked_at IS NOT NULL,created_at
+ FROM links WHERE code=$1 AND user_id=$2`, code, userID).Scan(&item.URL, &item.Clicks, &item.Blocked, &item.Created)
 	if errors.Is(err, sql.ErrNoRows) {
 		return model.Link{}, ErrNotFound
 	}
@@ -164,18 +174,25 @@ func (r *LinkRepository) Get(ctx context.Context, code string, userID int64) (mo
 	return item, nil
 }
 
-// Delete removes a link owned by the user. It returns ErrNotFound when no matching link exists.
+// Delete removes a link owned by the user. It returns ErrNotFound when no
+// matching link exists, and ErrBlocked when the link was blocked.
 func (r *LinkRepository) Delete(ctx context.Context, code string, userID int64) error {
-	result, err := r.db.ExecContext(ctx, "DELETE FROM links WHERE code=$1 AND user_id=$2", code, userID)
-	if err != nil {
-		return err
-	}
-	count, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if count == 0 {
+	var blocked bool
+	err := r.db.QueryRowContext(ctx, `
+ WITH target AS (
+    SELECT blocked_at FROM links WHERE code=$1 AND user_id=$2
+ ), removed AS (
+    DELETE FROM links WHERE code=$1 AND user_id=$2 AND blocked_at IS NULL
+ )
+ SELECT blocked_at IS NOT NULL FROM target`, code, userID).Scan(&blocked)
+	if errors.Is(err, sql.ErrNoRows) {
 		return ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+	if blocked {
+		return ErrBlocked
 	}
 	return nil
 }

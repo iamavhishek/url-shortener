@@ -45,7 +45,7 @@ export default function TopLinks({
                 title="View analytics"
                 onClick={() => inspect(link.code)}
               >
-                /s/{link.code}
+                /{link.code}
               </button>
               <p title={link.url}>{link.url.replace(/^https?:\/\//, "")}</p>
             </div>

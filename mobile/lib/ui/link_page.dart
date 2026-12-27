@@ -112,13 +112,15 @@ class LinkPage extends StatelessWidget {
   Future<void> _more(BuildContext context, Link link) async {
     final action = await showSnipSheet<_Action>(
       context,
-      title: '/s/${link.code}',
+      title: '/${link.code}',
       builder: (context) => Column(
         children: [
-          for (final (action, icon, label) in const [
+          for (final (action, icon, label) in [
             (_Action.open, LucideIcons.externalLink, 'Open short link'),
             (_Action.tag, LucideIcons.tag, 'Tag campaign'),
-            (_Action.delete, LucideIcons.trash2, 'Delete link'),
+            // A blocked link stays, or its name could be used again.
+            if (!link.blocked)
+              (_Action.delete, LucideIcons.trash2, 'Delete link'),
           ])
             SheetRow(
               icon: icon,
@@ -192,7 +194,7 @@ class _Head extends StatelessWidget {
                   Semantics(
                     header: true,
                     child: Text(
-                      '/s/${link.code}',
+                      '/${link.code}',
                       style: context.styles.title.copyWith(fontSize: 22),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -222,6 +224,7 @@ class _Head extends StatelessWidget {
             ),
           ],
         ),
+        if (link.blocked) const BlockedBadge(),
         if (link.sample)
           const SampleBadge()
         else ...[
@@ -276,7 +279,7 @@ class _Delete extends StatelessWidget {
       onConfirm: () => context.read<LinksBloc>().add(LinksEvent.delete(code)),
       text: TextSpan(
         children: [
-          TextSpan(text: '/s/$code', style: context.styles.strong),
+          TextSpan(text: '/$code', style: context.styles.strong),
           const TextSpan(
             text: ' will stop working everywhere it’s shared, and its click history will be deleted.',
           ),

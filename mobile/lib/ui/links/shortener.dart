@@ -121,7 +121,7 @@ class _ShortenerState extends State<Shortener> {
       SnipField(
         label: 'Custom alias',
         optional: true,
-        prefix: '/s/',
+        prefix: '/',
         placeholder: 'your-name',
         controller: _alias,
         action: TextInputAction.done,

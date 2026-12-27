@@ -4,6 +4,7 @@ import '../../models/link.dart';
 import '../../core/server.dart';
 import '../../core/format.dart';
 import '../kit/copy_button.dart';
+import '../kit/section.dart';
 import '../report/spark.dart';
 import '../theme.dart';
 import 'site_icon.dart';
@@ -60,7 +61,7 @@ class LinkTile extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '/s/${link.code}',
+                              '/${link.code}',
                               style: context.styles.strong,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -71,6 +72,7 @@ class LinkTile extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
+                            if (link.blocked) const BlockedBadge(),
                           ],
                         ),
                       ),

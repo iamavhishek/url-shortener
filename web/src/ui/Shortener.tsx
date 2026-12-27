@@ -109,7 +109,7 @@ export default function Shortener({ onCreated }: ShortenerProps) {
       <TextField
         className="alias-field"
         size="lg"
-        prefix={location.host + "/s/"}
+        prefix={location.host + "/"}
         aria-label="Custom alias"
         name="alias"
         placeholder="your-name"

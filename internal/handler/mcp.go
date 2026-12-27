@@ -151,12 +151,8 @@ type createInput struct {
 }
 
 func (t mcpTools) create(ctx context.Context, _ *mcp.CallToolRequest, in createInput) (*mcp.CallToolResult, toolLink, error) {
-	if wait := t.h.takeLimit(byCreate(t.id)); wait > 0 {
-		return nil, toolLink{}, refusal{429, tooMany("new links", wait)}
-	}
 	item, err := t.h.newLink(ctx, in.URL, in.Alias, &t.id)
 	if err != nil {
-		t.h.limits.undo(byCreate(t.id))
 		return nil, toolLink{}, toolError(err)
 	}
 	return nil, t.link(item), nil
@@ -310,7 +306,7 @@ type deleteOutput struct {
 
 func (t mcpTools) delete(ctx context.Context, _ *mcp.CallToolRequest, in deleteInput) (*mcp.CallToolResult, deleteOutput, error) {
 	if err := t.h.repos.Links.Delete(ctx, in.Code, t.id); err != nil {
-		return nil, deleteOutput{}, toolError(missing(err))
+		return nil, deleteOutput{}, toolError(deleteError(err))
 	}
 	return nil, deleteOutput{in.Code}, nil
 }

@@ -5,9 +5,27 @@ import (
 	"strings"
 )
 
+// appPages are the addresses of the web app. Reserved names are derived from them.
+var appPages = []string{
+	"/dashboard", "/dashboard/", "/login", "/signup",
+	"/forgot", "/reset", "/report", "/privacy",
+}
+
+// files serves the built web files.
+var files = http.FileServer(http.Dir("web/dist"))
+
 // app serves the web app, which picks the page from the address.
 func (h *Handler) app(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, "web/dist/index.html")
+}
+
+// root serves a short link, or a static file such as /favicon.ico.
+func (h *Handler) root(w http.ResponseWriter, r *http.Request) {
+	if !validAlias.MatchString(r.PathValue("code")) {
+		files.ServeHTTP(w, r)
+		return
+	}
+	h.redirect(w, r)
 }
 
 // Routes registers every URL the server answers.
@@ -17,6 +35,8 @@ func (h *Handler) Routes() http.Handler {
 	mux.HandleFunc("POST /api/login", h.login)
 	mux.HandleFunc("POST /api/refresh", h.refresh)
 	mux.HandleFunc("POST /api/logout", h.logout)
+	mux.HandleFunc("POST /api/password/forgot", h.forgotPassword)
+	mux.HandleFunc("POST /api/password/reset", h.resetPassword)
 	mux.HandleFunc("PUT /api/account", h.updateProfile)
 	mux.HandleFunc("PUT /api/account/password", h.changePassword)
 	mux.HandleFunc("PUT /api/account/access", h.setEnabled)
@@ -33,15 +53,18 @@ func (h *Handler) Routes() http.Handler {
 	mux.HandleFunc("DELETE /api/v1/links/{code}", h.v1DeleteLink)
 	mux.HandleFunc("GET /api/v1/analytics", h.v1Analytics)
 	mux.HandleFunc("GET /api/v1/openapi.json", h.openAPI)
+	mux.HandleFunc("POST /api/reports", h.reportLink)
+	mux.HandleFunc("GET /healthz", h.healthz)
 	tools := h.mcp()
 	for _, method := range []string{"POST", "GET", "DELETE"} {
 		mux.HandleFunc(method+" /mcp", tools)
 	}
+	mux.HandleFunc("GET /{code}", h.root)
 	mux.HandleFunc("GET /s/{code}", h.redirect)
-	for _, path := range []string{"/dashboard", "/dashboard/", "/login", "/signup"} {
+	for _, path := range appPages {
 		mux.HandleFunc("GET "+path, h.app)
 	}
-	mux.Handle("GET /", http.FileServer(http.Dir("web/dist")))
+	mux.Handle("GET /", files)
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if (r.URL.Path == "/api/v1" || strings.HasPrefix(r.URL.Path, "/api/v1/")) && !v1Route(mux, r) {
 			v1Unmatched(mux, w, r)
@@ -50,7 +73,43 @@ func (h *Handler) Routes() http.Handler {
 		mux.ServeHTTP(w, r)
 	})
 	// Block cross-site writes, including requests that carry a refresh cookie.
-	return http.NewCrossOriginProtection().Handler(handler)
+	return h.withHeaders(http.NewCrossOriginProtection().Handler(handler))
+}
+
+// withHeaders adds the security and caching headers shared by every response.
+func (h *Handler) withHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		header := w.Header()
+		header.Set("X-Content-Type-Options", "nosniff")
+		header.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		header.Set("X-Frame-Options", "DENY")
+		if h.secure {
+			header.Set("Strict-Transport-Security", "max-age=31536000")
+		}
+		if r.URL.Path == "/reset" {
+			header.Set("Referrer-Policy", "no-referrer")
+		}
+		if strings.HasPrefix(r.URL.Path, "/assets/") {
+			header.Set("Cache-Control", "public, max-age=31536000, immutable")
+		} else if r.URL.Path == "/" || r.URL.Path == "/index.html" || appPage(r.URL.Path) {
+			header.Set("Cache-Control", "no-cache")
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// appPage reports whether a path is served by the web app shell.
+func appPage(path string) bool {
+	for _, page := range appPages {
+		if strings.HasSuffix(page, "/") {
+			if strings.HasPrefix(path, page) {
+				return true
+			}
+		} else if path == page {
+			return true
+		}
+	}
+	return false
 }
 
 // v1Route reports whether the mux sends a request to an /api/v1 route.

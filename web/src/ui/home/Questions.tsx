@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 const questions: [string, string][] = [
   [
     "Do I need an account?",
-    "No. You can shorten links and pick a custom alias without one. An account adds a saved list and click reports.",
+    "No. You can shorten links and pick a custom alias without one. You can make 10 a day. A free account has no limit, and adds a saved list and click reports.",
   ],
   [
     "Do short links expire?",

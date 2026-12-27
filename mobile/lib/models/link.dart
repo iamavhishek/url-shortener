@@ -14,6 +14,9 @@ abstract class Link with _$Link {
     /// Clicks on each of the last 14 UTC days, oldest first.
     @Default(<int>[]) List<int> daily,
 
+    /// Taken down for breaking the rules, so it opens a warning instead.
+    @Default(false) bool blocked,
+
     /// Made up, for looking around.
     @JsonKey(includeFromJson: false, includeToJson: false)
     @Default(false)

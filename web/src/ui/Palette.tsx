@@ -64,7 +64,7 @@ export default function Palette({
       .map((link) => ({
         id: "link-" + link.code,
         icon: <SiteIcon url={link.url} sample={"sample" in link} />,
-        label: "/s/" + link.code,
+        label: "/" + link.code,
         hint: link.url.replace(/^https?:\/\/(www\.)?/, ""),
         run: () => go("Links", link.code),
       })),

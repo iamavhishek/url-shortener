@@ -81,6 +81,7 @@
 }
 .home-bar .wordmark {
   gap: 10px;
+  text-decoration: none;
   font-size: 16px;
   letter-spacing: -0.02em;
 }

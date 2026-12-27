@@ -255,6 +255,19 @@
   white-space: nowrap;
 }
 
+.blocked-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--negative-tint);
+  color: var(--negative);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
 /* Quick search */
 .workspace .palette {
   width: min(620px, 100% - 32px);
@@ -536,6 +549,10 @@
   font-weight: 500;
   overflow-wrap: anywhere;
   white-space: normal;
+}
+.workspace .link-main a:has(+ .blocked-badge) {
+  display: inline;
+  margin-right: 8px;
 }
 .workspace .link-main a:hover {
   text-decoration: underline;

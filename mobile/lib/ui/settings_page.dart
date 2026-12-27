@@ -18,6 +18,7 @@ import 'kit/notice.dart';
 import 'kit/section.dart';
 import 'kit/sheet.dart';
 import 'kit/switch.dart';
+import 'web_links.dart';
 import 'settings/part.dart';
 import 'settings/password_form.dart';
 import 'settings/profile_form.dart';
@@ -110,7 +111,9 @@ class _SettingsPageState extends State<SettingsPage> {
                             large: true,
                             onPressed: _logOut,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 10),
+                          const WebLinks(),
+                          const SizedBox(height: 4),
                           Text(
                             'Connected to ${server.authority}',
                             style: context.styles.tiny,

@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../models/api_key.dart';
 import '../core/server.dart';
@@ -24,6 +23,7 @@ import 'keys/connect.dart';
 import 'keys/facts.dart';
 import 'keys/turned_off.dart';
 import 'theme.dart';
+import 'web_page.dart';
 
 const _accesses = <Choice<Access>>[
   (
@@ -355,7 +355,7 @@ class _Start extends StatelessWidget {
               ),
               (
                 name: 'Limits',
-                text: '120 requests a minute and 100 new links an hour for your account, shared with MCP.',
+                text: 'As many links as you like, with up to 120 requests a minute for your account, shared with MCP.',
                 code: false,
               ),
               (
@@ -367,10 +367,7 @@ class _Start extends StatelessWidget {
             SnipButton(
               'See examples on the web',
               trailing: LucideIcons.externalLink,
-              onPressed: () => launchUrl(
-                server.replace(path: '/dashboard/api'),
-                mode: LaunchMode.externalApplication,
-              ),
+              onPressed: () => openWebPage('/dashboard/api'),
             ),
           ],
         ),

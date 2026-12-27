@@ -49,7 +49,7 @@ const _enough = 10;
     case QuietTip(:final codes):
       final one = codes.length == 1;
       final names = [
-        for (final code in codes.take(2)) '/s/$code',
+        for (final code in codes.take(2)) '/$code',
         if (codes.length > 2) '${codes.length - 2} more',
       ];
       final list = switch (names) {

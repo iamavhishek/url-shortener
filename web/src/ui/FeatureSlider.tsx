@@ -32,7 +32,7 @@ function slides(report: Report): Slide[] {
       art: (
         <div className="art-report">
           <p>
-            <b>/s/{code}</b>
+            <b>/{code}</b>
             <small>Example</small>
           </p>
           <div>
@@ -58,7 +58,7 @@ function slides(report: Report): Slide[] {
           <ArrowDown />
           <b>
             <Link2 />
-            /s/{code}
+            /{code}
             <small>
               <Check />
               Copied

@@ -10,6 +10,7 @@ const link = (code: string, clicks: number): Link => ({
   clicks,
   created: "2024-01-01T00:00:00.000Z",
   daily: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, clicks],
+  blocked: false,
 });
 
 test("first visit records the baseline without news", () => {

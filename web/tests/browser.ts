@@ -145,14 +145,14 @@ try {
     await page.getByText(/Guest history clears/).waitFor();
     assert.equal(
       await page.locator("li a").getAttribute("href"),
-      base + "/s/" + alias,
+      base + "/" + alias,
     );
     const linkBox = (await page.locator("li a").boundingBox())!;
     const copyBox = (await button("Copy link").boundingBox())!;
     assert.ok(linkBox.x + linkBox.width <= copyBox.x);
     await button("Copy link").click();
     await page.locator('[aria-label="Copied"], li [role=alert]').waitFor();
-    await checkQr(page, base + "/s/" + alias);
+    await checkQr(page, base + "/" + alias);
     await input.fill(destination);
     await page.getByLabel("Custom alias").fill(alias);
     await button("Shorten link").click();
@@ -164,6 +164,47 @@ try {
     await link("Sign up").waitFor();
     assert.equal(await page.locator("li > .link-row").count(), 0);
     console.log(width, "guest passed");
+    // Anyone can report a link, read the policy and ask for a new password.
+    await link("Report a link").click();
+    await at("/report");
+    await page.getByLabel("Short link").fill(base + "/nothing-" + alias);
+    await button("Send report").click();
+    await page.getByText(/can’t find that link/).waitFor();
+    await page.getByLabel("Short link").fill(base + "/" + alias);
+    await page.getByRole("radio", { name: "Spam" }).check();
+    await page.getByLabel("Details (optional)").fill("From a browser test");
+    assert.equal(await page.evaluate(() => document.body.scrollWidth), width);
+    await button("Send report").click();
+    await page.getByRole("heading", { name: "Thanks for telling us" }).waitFor();
+    await link("Privacy policy").click();
+    await at("/privacy");
+    assert.equal(await page.title(), "Privacy policy · Snip");
+    assert.equal(await page.evaluate(() => document.body.scrollWidth), width);
+    await link("Log in").click();
+    await link("Forgot password?").click();
+    await at("/forgot");
+    await page.getByLabel("Email").fill("nobody@example.org");
+    await button("Send link").click();
+    await page.getByRole("heading", { name: "Check your email" }).waitFor();
+    await button("try again").click();
+    assert.equal(
+      await page.getByLabel("Email").inputValue(),
+      "nobody@example.org",
+    );
+    await page.goto(base + "/reset");
+    await page.getByRole("heading", { name: "This link is incomplete" }).waitFor();
+    // Only the part after # differs, so load the page anew.
+    await page.goto("about:blank");
+    await page.goto(base + "/reset#token=wrong");
+    await page.getByLabel("New password").fill("a-new-password");
+    await button("Save password").click();
+    await page.getByText(/no longer works/).waitFor();
+    const missing = await page.goto(base + "/nothing-" + alias);
+    assert.equal(missing?.status(), 404);
+    await page.getByRole("heading", { name: "This link doesn’t exist" }).waitFor();
+    await link("Go to Snip").click();
+    await link("Sign up").waitFor();
+    console.log(width, "public pages passed");
     const email = alias + "@example.org";
     const password = crypto.randomUUID();
     async function fill(address: string, secret: string) {
@@ -258,9 +299,9 @@ try {
     await button("Export CSV").click();
     assert.match((await sampleDownload).suggestedFilename(), /^snip-sample-/);
     // Every link opens on its own page.
-    await page.locator(".top-links").getByText("/s/summer-sale").click();
+    await page.locator(".top-links").getByText("/summer-sale").click();
     await at("/dashboard/links/summer-sale");
-    await page.getByRole("heading", { name: "/s/summer-sale" }).waitFor();
+    await page.getByRole("heading", { name: "/summer-sale" }).waitFor();
     assert.equal(await page.locator(".top-links").count(), 0);
     await page.getByLabel("Date range").selectOption("all");
     await page.getByRole("heading", { name: "Clicks of all time" }).waitFor();
@@ -286,7 +327,7 @@ try {
     await button("Shorten link").click();
     // The new link is shown right away, ready to copy or scan.
     const created = page.locator(".create .made");
-    const savedUrl = `${base}/s/${alias}-saved`;
+    const savedUrl = `${base}/${alias}-saved`;
     assert.equal(
       await created.getByRole("link").getAttribute("href"),
       savedUrl,
@@ -322,7 +363,7 @@ try {
     const card = page.locator(".create .made");
     assert.match(
       (await card.getByRole("link").getAttribute("href"))!,
-      /\/s\/[\w-]{8}$/,
+      /:\d+\/[\w-]{8}$/,
     );
     await card.getByRole("button", { name: "Copy link" }).waitFor();
     assert.equal(await page.evaluate(() => document.body.scrollWidth), width);
@@ -394,7 +435,7 @@ try {
     await logIn(email, password);
     await at("/dashboard");
     await tab("Links").click();
-    const url = `${base}/s/${alias}-saved`;
+    const url = `${base}/${alias}-saved`;
     await page.locator("li a").waitFor();
     await page
       .context()
@@ -557,7 +598,7 @@ try {
       alias: alias + "-api",
     });
     assert.equal(made.status(), 201);
-    assert.equal((await made.json()).shortUrl, `${base}/s/${alias}-api`);
+    assert.equal((await made.json()).shortUrl, `${base}/${alias}-api`);
     assert.equal((await (await call("GET", "/links")).json()).links.length, 1);
     await page.reload();
     await page.getByText(/^Used /).waitFor();

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"github.com/oschwald/maxminddb-golang"
 	"net/http/httptest"
+	"net/netip"
 	"os"
 	"shortener/internal/model"
 	"testing"
@@ -24,7 +25,7 @@ func TestClickEvents(t *testing.T) {
 	_, owner := registerTestUser(t, a)
 	token := access(t, owner)
 	code := ownedLink(t, a, token)
-	path := "/s/" + code + "?utm_source=newsletter&utm_campaign=launch"
+	path := "/" + code + "?utm_source=newsletter&utm_campaign=launch"
 	r := httptest.NewRequest("GET", path, nil)
 	r.Header.Set("Referer", "https://www.example.com/private?secret=123")
 	r.Header.Set("User-Agent", "Mozilla/5.0 (iPhone) Mobile Safari/604.1")
@@ -49,7 +50,7 @@ func TestClickEvents(t *testing.T) {
 	request(t, a, "DELETE", "/api/links/"+code, "", token, nil, 204)
 	count(code, 0)
 	guest := guestLink(t, a, "")
-	request(t, a, "GET", "/s/"+guest, "", "", nil, 302)
+	request(t, a, "GET", "/"+guest, "", "", nil, 302)
 	count(guest, 0)
 }
 
@@ -74,7 +75,7 @@ func TestAIClicks(t *testing.T) {
 		{phone, "", "?utm_source=newsletter", "", false},
 		{"Mozilla/5.0 (compatible; Googlebot/2.1)", "https://chatgpt.com/", "", "", true},
 	} {
-		r := httptest.NewRequest("GET", "/s/x"+test.query, nil)
+		r := httptest.NewRequest("GET", "/x"+test.query, nil)
 		r.Header.Set("User-Agent", test.agent)
 		r.Header.Set("Referer", test.referrer)
 		if c := describeClick(r); c.AI != test.ai || c.Automated != test.automated {
@@ -93,14 +94,14 @@ func TestLocation(t *testing.T) {
 	}
 	defer reader.Close()
 	h := &Handler{}
-	h.UseLocation(reader, false)
-	r := httptest.NewRequest("GET", "/s/test", nil)
+	h.UseLocation(reader, nil)
+	r := httptest.NewRequest("GET", "/test", nil)
 	r.RemoteAddr = "127.0.0.1:4321"
 	r.Header.Set("X-Real-IP", "8.8.8.8")
 	if h.location(r).Country != "" {
 		t.Fatal("untrusted proxy header used")
 	}
-	h.UseLocation(reader, true)
+	h.UseLocation(reader, []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")})
 	if got := h.location(r); got != (model.Location{Country: "United States"}) {
 		t.Fatalf("expected a public IP lookup, got %+v", got)
 	}

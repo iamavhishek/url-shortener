@@ -44,7 +44,7 @@ export default function LatestClicks({
                 <b>{source}</b>
               ) : (
                 <button onClick={() => inspect(visit.code)}>
-                  /s/{visit.code}
+                  /{visit.code}
                 </button>
               )}
               <time dateTime={visit.time}>

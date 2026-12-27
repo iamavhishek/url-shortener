@@ -31,8 +31,8 @@ func TestAnalytics(t *testing.T) {
 	request(t, a, "GET", path, "", "", nil, 401)
 	request(t, a, "GET", "/api/analytics?days=45", "", token, nil, 400)
 	request(t, a, "GET", path+"&code="+code, "", otherToken, nil, 404)
-	request(t, a, "GET", "/s/"+code+"?utm_source=launch", "", "", nil, 302)
-	request(t, a, "GET", "/s/"+second, "", "", nil, 302)
+	request(t, a, "GET", "/"+code+"?utm_source=launch", "", "", nil, 302)
+	request(t, a, "GET", "/"+second, "", "", nil, 302)
 	_, err := a.db.Exec(`INSERT INTO click_events(code,clicked_at,referrer,source,campaign,device,browser,os,automated)
  VALUES ($1,now()-interval '8 days','','','','Desktop','Firefox','Linux',false),($1,now(),'','','','Unknown','Unknown','Unknown',true)`, code)
 	if err != nil {

@@ -1,0 +1,123 @@
+/* Pages to read or fill in: the title stays beside the content. */
+.doc {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+.doc-sheet {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  /* A clipped sheet would stop the title from sticking. */
+  overflow: visible;
+}
+.doc-head {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  padding: 64px var(--gutter);
+}
+.doc h1 {
+  font-size: clamp(30px, 3.4vw, 42px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+.doc-head p {
+  max-width: 400px;
+  margin-top: 14px;
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 25px;
+}
+.doc-body {
+  min-width: 0;
+  padding: 64px var(--gutter);
+  border-left: 1px solid var(--line);
+}
+.doc-form {
+  display: grid;
+  gap: 22px;
+  max-width: 520px;
+}
+.doc-form [role="alert"] {
+  margin: 0;
+}
+.doc-form .button,
+.doc-actions .button {
+  justify-self: start;
+}
+.doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Text */
+.doc-body > section {
+  max-width: 620px;
+}
+.doc-body > section + section {
+  margin-top: 40px;
+}
+.doc .doc-body h2 {
+  font-size: 19px;
+  line-height: 27px;
+  letter-spacing: -0.02em;
+}
+.doc-body section p,
+.doc-body section li {
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 24px;
+}
+.doc-body section p {
+  margin-top: 8px;
+}
+.doc-body section ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-left: 18px;
+  list-style: disc;
+}
+.doc-body section b {
+  color: var(--text);
+  font-weight: 500;
+}
+.doc-body section a {
+  color: var(--text);
+}
+
+@media (max-width: 960px) {
+  .doc-sheet {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .doc-head {
+    position: static;
+    padding-block: 44px 32px;
+  }
+  .doc-body {
+    padding-block: 32px 48px;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+@media (max-width: 740px) {
+  .doc-head {
+    padding-block: 28px 24px;
+  }
+  .doc-body {
+    padding-block: 24px 36px;
+  }
+  .doc-form .button,
+  .doc-actions .button {
+    width: 100%;
+  }
+  .doc-form .field.lg,
+  .doc .button.lg {
+    height: 48px;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+}

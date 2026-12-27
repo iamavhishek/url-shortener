@@ -6,6 +6,8 @@ import Menu from "./Menu.tsx";
 
 type LinkMenuProps = {
   code: string;
+  /** A blocked link stays, or its name could be used again. */
+  blocked: boolean;
   tag: () => void;
   /** Left out where the analytics are already on screen. */
   inspect?: () => void;
@@ -16,6 +18,7 @@ type LinkMenuProps = {
 /** The same actions wherever a link appears. */
 export default function LinkMenu({
   code,
+  blocked,
   tag,
   inspect,
   onDeleted,
@@ -41,15 +44,19 @@ export default function LinkMenu({
             label: "Open short link",
             icon: ExternalLink,
             onSelect: () =>
-              window.open("/s/" + code, "_blank", "noopener,noreferrer"),
+              window.open("/" + code, "_blank", "noopener,noreferrer"),
           },
           { label: "Tag campaign", icon: Tag, onSelect: tag },
-          {
-            label: "Delete link",
-            icon: Trash2,
-            onSelect: () => setDeleting(true),
-            destructive: true,
-          },
+          ...(blocked
+            ? []
+            : [
+                {
+                  label: "Delete link",
+                  icon: Trash2,
+                  onSelect: () => setDeleting(true),
+                  destructive: true,
+                },
+              ]),
         ]}
       />
       {deleting && (
@@ -62,7 +69,7 @@ export default function LinkMenu({
           }}
           close={() => setDeleting(false)}
         >
-          <b>/s/{code}</b> will stop working everywhere it’s shared, and its
+          <b>/{code}</b> will stop working everywhere it’s shared, and its
           click history will be deleted.
         </Confirm>
       )}

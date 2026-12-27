@@ -10,11 +10,11 @@ export default function LinkRow({ item }: { item: Link }) {
       <div className="link-row">
         <div className="link-main">
           <a
-            href={location.origin + "/s/" + item.code}
+            href={location.origin + "/" + item.code}
             target="_blank"
             rel="noreferrer"
           >
-            {location.host}/s/
+            {location.host}/
             <wbr />
             {item.code}
           </a>

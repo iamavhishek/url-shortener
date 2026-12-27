@@ -1,0 +1,143 @@
+name: snip
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-snip-image: &snip-image
+  image: snip:local
+  build:
+    context: ..
+    dockerfile: Dockerfile
+    args:
+      VITE_OPERATOR_NAME: ${OPERATOR_NAME:?set OPERATOR_NAME in deploy/.env}
+      VITE_CONTACT_EMAIL: ${CONTACT_EMAIL:?set CONTACT_EMAIL in deploy/.env}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: snip
+      POSTGRES_DB: snip
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U snip -d snip"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - internal
+    logging: *logging
+
+  migrate:
+    <<: *snip-image
+    command: ["snip-migrate"]
+    restart: "no"
+    environment:
+      ENV: prod
+      DATABASE_URL: "postgres://snip:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@db:5432/snip?sslmode=disable"
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+    logging: *logging
+
+  api:
+    <<: *snip-image
+    restart: unless-stopped
+    environment:
+      ENV: prod
+      LISTEN_ADDR: 0.0.0.0:8080
+      COOKIE_SECURE: "true"
+      PUBLIC_URL: "https://${DOMAIN:?set DOMAIN in deploy/.env}"
+      TRUSTED_PROXIES: 172.28.0.0/24,fd5a:9c1e:28::/64
+      DATABASE_URL: "postgres://snip:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@db:5432/snip?sslmode=disable"
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy
+      - internal
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - proxy
+    logging: *logging
+
+  backup:
+    image: postgres:17-alpine
+    # Lets the waiting script stop at once.
+    init: true
+    restart: unless-stopped
+    command: ["sh", "/usr/local/bin/backup.sh"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: snip
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      PGDATABASE: snip
+      BACKUP_DIR: /backups
+    volumes:
+      - ./backup.sh:/usr/local/bin/backup.sh:ro
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+    logging: *logging
+
+networks:
+  proxy:
+    # Without IPv6 here, Docker hides the address of every IPv6 visitor, and
+    # they would all share one set of limits.
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+        - subnet: fd5a:9c1e:28::/64
+  internal:
+    internal: true
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

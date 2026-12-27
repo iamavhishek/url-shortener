@@ -18,6 +18,7 @@ _Link _$LinkFromJson(Map<String, dynamic> json) => _Link(
           ?.map((e) => (e as num).toInt())
           .toList() ??
       const <int>[],
+  blocked: json['blocked'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$LinkToJson(_Link instance) => <String, dynamic>{
@@ -26,4 +27,5 @@ Map<String, dynamic> _$LinkToJson(_Link instance) => <String, dynamic>{
   'clicks': instance.clicks,
   'created': instance.created?.toIso8601String(),
   'daily': instance.daily,
+  'blocked': instance.blocked,
 };

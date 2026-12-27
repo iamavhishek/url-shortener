@@ -36,7 +36,7 @@ const Map<BreakdownKey, String> titles = {
 
 String nameFor(BreakdownKey key, String value) {
   if (value.isNotEmpty) {
-    return key == BreakdownKey.links ? '/s/$value' : value;
+    return key == BreakdownKey.links ? '/$value' : value;
   }
   if (key == BreakdownKey.referrers) return 'Direct or unknown';
   if (key == BreakdownKey.campaigns || key == BreakdownKey.sources) {

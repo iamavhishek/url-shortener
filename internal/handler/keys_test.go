@@ -85,7 +85,7 @@ func TestAPIKeyLifecycle(t *testing.T) {
 	if err := json.Unmarshal(createdLink.Body.Bytes(), &link); err != nil {
 		t.Fatal(err)
 	}
-	if link.Code != code || link.ShortURL != "http://example.com/s/"+code {
+	if link.Code != code || link.ShortURL != "http://example.com/"+code {
 		t.Fatalf("unexpected v1 link: %+v", link)
 	}
 
@@ -131,7 +131,7 @@ func TestAPIKeyLifecycle(t *testing.T) {
 	if err := json.Unmarshal(secureLink.Body.Bytes(), &link); err != nil {
 		t.Fatal(err)
 	}
-	if link.ShortURL != "https://example.com/s/"+link.Code {
+	if link.ShortURL != "https://example.com/"+link.Code {
 		t.Fatalf("unexpected secure shortUrl: %q", link.ShortURL)
 	}
 	a.secure = false

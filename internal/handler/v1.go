@@ -16,11 +16,19 @@ func (h *Handler) withShortURL(r *http.Request, item model.Link) apiLink {
 }
 
 func (h *Handler) shortURL(r *http.Request, code string) string {
-	scheme := "http"
-	if r.TLS != nil || h.secure {
-		scheme = "https"
+	base := h.publicURL
+	if base == "" {
+		scheme := "http"
+		if r.TLS != nil || h.secure {
+			scheme = "https"
+		}
+		base = scheme + "://" + r.Host
 	}
-	return scheme + "://" + r.Host + "/s/" + code
+	// A link whose code is reserved may exist from before; the old path still works.
+	if reserved(code) {
+		return base + "/s/" + code
+	}
+	return base + "/" + code
 }
 
 func (h *Handler) v1CreateLink(w http.ResponseWriter, r *http.Request) {
@@ -28,12 +36,8 @@ func (h *Handler) v1CreateLink(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if !h.permit(w, "new links", byCreate(id)) {
-		return
-	}
 	item, ok := h.createLinkFor(w, r, &id)
 	if !ok {
-		h.limits.undo(byCreate(id))
 		return
 	}
 	respond(w, 201, h.withShortURL(r, item))

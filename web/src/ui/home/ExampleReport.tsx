@@ -27,7 +27,7 @@ export default function ExampleReport() {
   return (
     <figure className="example">
       <figcaption>
-        <b>/s/{code}</b>
+        <b>/{code}</b>
         <span>Example report</span>
       </figcaption>
       <dl className="example-stats">

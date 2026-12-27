@@ -96,7 +96,7 @@ func TestMCP(t *testing.T) {
 	}
 	code := "mcp-" + randomString(8)
 	var link toolLink
-	if text := call(t, session, "create_link", map[string]any{"url": "https://example.org/spring", "alias": code}, &link); text != "" || link.ShortURL != server.URL+"/s/"+code {
+	if text := call(t, session, "create_link", map[string]any{"url": "https://example.org/spring", "alias": code}, &link); text != "" || link.ShortURL != server.URL+"/"+code {
 		t.Fatal(text, link)
 	}
 	if text := call(t, session, "create_link", map[string]any{"url": "https://example.org/", "alias": code}, nil); text != "That alias is taken. Try another one." {
@@ -155,7 +155,7 @@ func TestMCP(t *testing.T) {
 	if text := call(t, session, "delete_link", map[string]any{"code": code}, &gone); text != "" || gone.Deleted != code {
 		t.Fatal(text, gone)
 	}
-	request(t, a, "GET", "/s/"+code, "", "", nil, 404)
+	request(t, a, "GET", "/"+code, "", "", nil, 404)
 
 	// A public host name works behind a proxy.
 	r, _ := http.NewRequest("POST", server.URL+"/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))

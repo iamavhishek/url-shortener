@@ -15,6 +15,7 @@ import 'links/qr_sheet.dart';
 import 'links/shortener.dart';
 import 'report/example_report.dart';
 import 'theme.dart';
+import 'web_links.dart';
 
 /// Before signing in: make a link right away, and see what an account adds.
 class WelcomePage extends StatelessWidget {
@@ -112,6 +113,8 @@ class WelcomePage extends StatelessWidget {
                 large: true,
                 onPressed: () => openAuth(context, login: false),
               ),
+              const SizedBox(height: 14),
+              const WebLinks(),
             ],
           ),
         ),

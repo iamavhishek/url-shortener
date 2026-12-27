@@ -4,6 +4,8 @@ export type Link = {
   clicks: number;
   created: string;
   daily: number[];
+  /** Taken down for breaking the rules, so it opens a warning instead. */
+  blocked: boolean;
 };
 
 export type SampleLink = {
@@ -66,6 +68,17 @@ export type SignUp = Credentials & {
 };
 
 export type AuthMode = "login" | "register";
+
+/** Pages that anyone can open, logged in or not. */
+export type PublicPage = "forgot" | "reset" | "report" | "privacy";
+
+export type ReportReason = "phishing" | "malware" | "spam" | "illegal" | "other";
+
+export type LinkReport = {
+  link: string;
+  reason: ReportReason;
+  details: string;
+};
 
 /** What a key may do. Only full can delete. */
 export type Access = "read" | "create" | "read_create" | "full";

@@ -41,7 +41,7 @@ function wording(tip: Tip, range: string): [LucideIcon, string, string] {
       ];
     case "quiet": {
       const one = tip.codes.length === 1;
-      const names = tip.codes.slice(0, 2).map((code) => "/s/" + code);
+      const names = tip.codes.slice(0, 2).map((code) => "/" + code);
       const rest = tip.codes.length - names.length;
       if (rest) names.push(`${rest} more`);
       return [

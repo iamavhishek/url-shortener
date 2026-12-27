@@ -74,21 +74,11 @@ func TestAPILimits(t *testing.T) {
 	second := newKeyFor(t, a, token, model.AccessReadCreate).Key
 	id := userOf(t, a, first)
 
-	// A refused link gives its place back.
-	request(t, a, "POST", "/api/v1/links", `{"url":"bad"}`, first, nil, 400)
-	if n := a.limits.windows[byCreate(id).key].count; n != 0 {
-		t.Fatal("a refused link was counted", n)
-	}
-	for range createLimit {
-		a.limits.take(time.Now(), byCreate(id))
-	}
-	w := request(t, a, "POST", "/api/v1/links", `{"url":"https://example.org/"}`, first, nil, 429)
-	if w.Header().Get("Retry-After") == "" || !strings.HasPrefix(errorText(t, w), "Too many new links. Try again in ") {
-		t.Fatalf("unexpected answer: %v %s", w.Header(), w.Body)
-	}
-	request(t, a, "GET", "/api/v1/links", "", first, nil, 200)
-
 	for a.limits.take(time.Now(), byRequest(id)) == 0 {
+	}
+	w := request(t, a, "GET", "/api/v1/links", "", first, nil, 429)
+	if w.Header().Get("Retry-After") == "" || !strings.HasPrefix(errorText(t, w), "Too many requests. Try again in ") {
+		t.Fatalf("unexpected answer: %v %s", w.Header(), w.Body)
 	}
 	// Another key of the same account does not help, but another account is free.
 	request(t, a, "GET", "/api/v1/links", "", second, nil, 429)
@@ -114,7 +104,7 @@ func TestAIReport(t *testing.T) {
 	token := access(t, owner)
 	code := ownedLink(t, a, token)
 	visit := func(agent, referrer string) {
-		r := httptest.NewRequest("GET", "/s/"+code, nil)
+		r := httptest.NewRequest("GET", "/"+code, nil)
 		r.Header.Set("User-Agent", agent)
 		r.Header.Set("Referer", referrer)
 		a.Routes().ServeHTTP(httptest.NewRecorder(), r)

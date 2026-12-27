@@ -1,0 +1,31 @@
+{
+	# Errors are logged without the address of the visitor.
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>headers delete
+			}
+		}
+	}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	request_body {
+		max_size 1MB
+	}
+
+	reverse_proxy api:8080 {
+		header_up X-Real-IP {remote_host}
+	}
+
+	# No access log: the privacy policy says how long IP addresses are kept.
+	log {
+		output discard
+	}
+}

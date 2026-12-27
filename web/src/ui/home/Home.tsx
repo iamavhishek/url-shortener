@@ -3,6 +3,7 @@ import { authPaths } from "../../state/route.ts";
 import Shortener from "../Shortener.tsx";
 import LinkRow from "../LinkRow.tsx";
 import PageLink from "../PageLink.tsx";
+import PublicFooter from "../PublicFooter.tsx";
 import HomeHeader from "./HomeHeader.tsx";
 import ExampleReport from "./ExampleReport.tsx";
 import Features from "./Features.tsx";
@@ -82,15 +83,7 @@ export default function Home({ error }: HomeProps) {
           </PageLink>
         </section>
       </main>
-      <footer className="home-foot">
-        <span>Snip</span>
-        <nav aria-label="Footer">
-          <a href="#features">Features</a>
-          <a href="#reports">Reports</a>
-          <a href="#privacy">Privacy</a>
-          <a href="#questions">Questions</a>
-        </nav>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

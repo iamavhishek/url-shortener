@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{{.Title}} · Snip</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #ecedf0;
+        --surface: #fff;
+        --edge: rgba(20, 22, 30, 0.07);
+        --text: #15161a;
+        --text-2: #62666f;
+        --on-accent: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #0c0d0f;
+          --surface: #17181b;
+          --edge: #26282d;
+          --text: #f1f2f4;
+          --text-2: #a1a5af;
+          --on-accent: #15161a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        display: grid;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 16px;
+        place-items: center;
+        background: var(--page);
+        color: var(--text);
+        font: 16px/24px "Onest Variable", system-ui, sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      main {
+        width: min(440px, 100%);
+        padding: 36px 32px 32px;
+        border-radius: 12px;
+        background: var(--surface);
+        box-shadow: 0 0 0 1px var(--edge), 0 1px 3px rgba(20, 22, 30, 0.06);
+      }
+      svg {
+        display: block;
+        width: 36px;
+        height: 36px;
+        margin-bottom: 24px;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 600;
+        line-height: 32px;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+      }
+      p {
+        margin-top: 10px;
+        color: var(--text-2);
+        text-wrap: pretty;
+      }
+      a {
+        display: inline-block;
+        margin-top: 26px;
+        padding: 10px 18px;
+        border-radius: 8px;
+        background: var(--text);
+        color: var(--on-accent);
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      a:focus-visible {
+        outline: 2px solid var(--text);
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="var(--text)" />
+        <g
+          transform="translate(7 7) scale(.75)"
+          fill="none"
+          stroke="var(--on-accent)"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9 17H7A5 5 0 0 1 7 7h2" />
+          <path d="M15 7h2a5 5 0 1 1 0 10h-2" />
+          <path d="M8 12h8" />
+        </g>
+      </svg>
+      <h1>{{.Title}}</h1>
+      <p>{{.Text}}</p>
+      <a href="/">Go to Snip</a>
+    </main>
+  </body>
+</html>

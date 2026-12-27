@@ -17,3 +17,12 @@ export function signIn(form: Credentials | SignUp): Promise<Session> {
 export function signOut(): Promise<void> {
   return request<void>("logout", "POST");
 }
+
+/** Answers the same whether or not the email has an account. */
+export function requestReset(email: string): Promise<void> {
+  return request<void>("password/forgot", "POST", { email });
+}
+
+export function resetPassword(token: string, password: string): Promise<void> {
+  return request<void>("password/reset", "POST", { token, password });
+}

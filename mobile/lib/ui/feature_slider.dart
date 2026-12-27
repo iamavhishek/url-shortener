@@ -257,7 +257,7 @@ class _ReportArt extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Expanded(child: Text('/s/$_code')),
+            const Expanded(child: Text('/$_code')),
             Text('Example', style: context.styles.tiny),
           ],
         ),
@@ -312,7 +312,7 @@ class _AliasArt extends StatelessWidget {
           children: [
             Flexible(
               child: Text(
-                '/s/$_code',
+                '/$_code',
                 style: context.styles.sheet,
                 overflow: TextOverflow.ellipsis,
               ),

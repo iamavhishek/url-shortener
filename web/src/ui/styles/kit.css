@@ -133,6 +133,24 @@
   background: var(--fill);
   color: var(--text);
 }
+.area {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 21px;
+  resize: vertical;
+}
+.area:focus {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+.area::placeholder {
+  color: var(--hint);
+}
 .labelled {
   display: grid;
   gap: 6px;
@@ -305,7 +323,8 @@
 
 /* Phones zoom into smaller text when a field is tapped. */
 @media (max-width: 740px) {
-  .field {
+  .field,
+  .area {
     font-size: 16px;
   }
 }

@@ -46,7 +46,7 @@ export default function ActivityLog({
         return (
           <article key={i} className="table-row activity-table">
             <div>
-              <button onClick={() => inspect(v.code)}>/s/{v.code}</button>
+              <button onClick={() => inspect(v.code)}>/{v.code}</button>
             </div>
             <div>
               <b>{v.referrer || "Direct or unknown"}</b>

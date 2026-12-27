@@ -13,6 +13,7 @@ import 'kit/notice.dart';
 import 'kit/password_field.dart';
 import 'feature_slider.dart';
 import 'theme.dart';
+import 'web_page.dart';
 
 void openAuth(BuildContext context, {required bool login}) =>
     Navigator.push(context, _route(login: login));
@@ -225,8 +226,20 @@ class _AuthPageState extends State<AuthPage> {
           fresh: !widget.login,
           onSubmitted: (_) => _submit(),
         ),
+        if (widget.login)
+          Align(
+            alignment: Alignment.centerRight,
+            child: Transform.translate(
+              offset: const Offset(10, 0),
+              child: SnipButton(
+                'Forgot password?',
+                kind: ButtonKind.ghost,
+                onPressed: () => openWebPage('/forgot'),
+              ),
+            ),
+          ),
         if (_problem ?? state.error case final error?) ErrorText(error),
-        const SizedBox(height: 22),
+        SizedBox(height: widget.login ? 10 : 22),
         SnipButton(
           state.busy
               ? 'Please wait…'

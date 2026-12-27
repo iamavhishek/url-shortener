@@ -202,4 +202,13 @@ void main() {
     expect(news.clicks, 3);
     expect(news.top, (code: 'a', clicks: 3));
   });
+
+  test(
+    'a link says when it was blocked, and older answers mean it was not',
+    () {
+      const link = {'code': 'abc', 'url': 'https://example.org/', 'clicks': 0};
+      expect(Link.fromJson(link).blocked, false);
+      expect(Link.fromJson({...link, 'blocked': true}).blocked, true);
+    },
+  );
 }

@@ -1,0 +1,9 @@
+.git
+**/.env*
+mobile
+previews
+**/node_modules
+web/dist
+data
+deploy/backups
+*.md

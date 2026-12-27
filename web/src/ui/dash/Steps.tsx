@@ -40,7 +40,7 @@ export default function Steps({ latest, create, preview }: StepsProps) {
             {latest && (
               <div className="step-link">
                 <b>
-                  {location.host}/s/
+                  {location.host}/
                   <wbr />
                   {latest.code}
                 </b>

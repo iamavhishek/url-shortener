@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { routePath } from "../state/route.ts";
 import type { Link, SampleLink } from "../types.ts";
 import { number } from "./report/format.ts";
+import BlockedBadge from "./BlockedBadge.tsx";
 import LinkMenu from "./LinkMenu.tsx";
 import ShareButtons from "./ShareButtons.tsx";
 import SiteIcon from "./SiteIcon.tsx";
@@ -53,7 +54,7 @@ export function SampleRow({ item, inspect }: RowProps<SampleLink>) {
         onClick={() => inspect(item.code)}
       >
         <LinkName url={item.url} sample>
-          <strong>/s/{item.code}</strong>
+          <strong>/{item.code}</strong>
         </LinkName>
         <span className="link-stats">
           <Spark values={item.daily} />
@@ -87,8 +88,9 @@ export default function SavedLink({
               inspect(item.code);
             }}
           >
-            /s/{item.code}
+            /{item.code}
           </a>
+          {item.blocked && <BlockedBadge />}
         </LinkName>
         <button
           className="link-stats"
@@ -104,6 +106,7 @@ export default function SavedLink({
           <ShareButtons code={item.code} onError={setError} />
           <LinkMenu
             code={item.code}
+            blocked={item.blocked}
             inspect={() => inspect(item.code)}
             tag={() => tag(item.code)}
           />

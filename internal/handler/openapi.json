@@ -4,7 +4,7 @@
     "title": "Snip API",
     "version": "1.0.0",
     "summary": "Make short links and read their clicks.",
-    "description": "Create an API key on the API page of the dashboard and send it as a bearer token. A key has one of four kinds of access: read, create, read_create or full (which can also delete). Each account can send 120 requests a minute and create 100 links an hour."
+    "description": "Create an API key on the API page of the dashboard and send it as a bearer token. A key has one of four kinds of access: read, create, read_create or full (which can also delete). Each account can send 120 requests a minute."
   },
   "servers": [
     {
@@ -65,7 +65,7 @@
             }
           },
           "429": {
-            "description": "Too many requests, or too many new links. Wait for Retry-After seconds.",
+            "description": "Too many requests. Wait for Retry-After seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -150,7 +150,7 @@
             }
           },
           "429": {
-            "description": "Too many requests, or too many new links. Wait for Retry-After seconds.",
+            "description": "Too many requests. Wait for Retry-After seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -229,7 +229,7 @@
             }
           },
           "429": {
-            "description": "Too many requests, or too many new links. Wait for Retry-After seconds.",
+            "description": "Too many requests. Wait for Retry-After seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -287,7 +287,7 @@
             }
           },
           "429": {
-            "description": "Too many requests, or too many new links. Wait for Retry-After seconds.",
+            "description": "Too many requests. Wait for Retry-After seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -398,7 +398,7 @@
             }
           },
           "429": {
-            "description": "Too many requests, or too many new links. Wait for Retry-After seconds.",
+            "description": "Too many requests. Wait for Retry-After seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -490,6 +490,7 @@
           "code",
           "url",
           "clicks",
+          "blocked",
           "created",
           "daily",
           "shortUrl"
@@ -511,6 +512,10 @@
           "clicks": {
             "type": "integer",
             "description": "All clicks since it was created"
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "True when the link was blocked for breaking the rules. It no longer redirects."
           },
           "created": {
             "type": "string",

@@ -149,6 +149,7 @@ void main() {
       expect(find.text('That email is taken.'), findsOne);
       await tapOn(find.text('Back'));
       await tapOn(find.text('Log in'));
+      expect(find.text('Forgot password?'), findsOne);
       final fields = find.descendant(
         of: find.byType(AutofillGroup),
         matching: find.byType(EditableText),

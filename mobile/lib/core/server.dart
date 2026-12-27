@@ -14,10 +14,10 @@ final Uri server = Uri.parse(
 );
 
 /// The address people click.
-Uri shortUrl(String code) => server.replace(path: '/s/$code');
+Uri shortUrl(String code) => server.replace(path: '/$code');
 
 /// The same address as shown on screen, without `https://`.
-String shortLabel(String code) => '${server.authority}/s/$code';
+String shortLabel(String code) => '${server.authority}/$code';
 
 /// True when only this computer can open the short links.
 bool get isLocalServer =>

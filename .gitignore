@@ -4,3 +4,5 @@ dist/
 shortener
 .DS_Store
 data/
+deploy/backups/
+/bin/

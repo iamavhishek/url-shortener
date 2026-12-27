@@ -25,7 +25,7 @@ function link(origin: string) {
     clicks: 120,
     created: "2026-12-01T09:30:00Z",
     daily: [4, 6, 3, 8, 9, 7, 12, 10, 8, 11, 9, 13, 12, 8],
-    shortUrl: origin + "/s/spring-sale",
+    shortUrl: origin + "/spring-sale",
   };
 }
 

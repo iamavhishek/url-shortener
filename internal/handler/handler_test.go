@@ -163,7 +163,7 @@ func TestOwnership(t *testing.T) {
 	payload := `{"url":"https://example.org/","alias":"` + code + `"}`
 	request(t, a, "POST", "/api/links", payload, token, nil, 201)
 	request(t, a, "POST", "/api/links", payload, token, nil, 409)
-	result := request(t, a, "GET", "/s/"+code, "", "", nil, 302)
+	result := request(t, a, "GET", "/"+code, "", "", nil, 302)
 	if result.Header().Get("Location") != "https://example.org/" {
 		t.Fatal("wrong redirect")
 	}
@@ -199,7 +199,7 @@ func TestOwnership(t *testing.T) {
 	}
 	request(t, a, "DELETE", "/api/links/"+code, "", access(t, other), nil, 404)
 	request(t, a, "DELETE", "/api/links/"+code, "", token, nil, 204)
-	request(t, a, "GET", "/s/"+code, "", "", nil, 404)
+	request(t, a, "GET", "/"+code, "", "", nil, 404)
 }
 func registerTestUser(t *testing.T, a *testEnv) (string, *httptest.ResponseRecorder) {
 	t.Helper()
@@ -272,15 +272,15 @@ func TestGuest(t *testing.T) {
 func TestRedirect(t *testing.T) {
 	a := testApp(t)
 	code := guestLink(t, a, "")
-	request(t, a, "HEAD", "/s/"+code, "", "", nil, 302)
-	request(t, a, "GET", "/s/"+randomString(15), "", "", nil, 404)
+	request(t, a, "HEAD", "/"+code, "", "", nil, 302)
+	request(t, a, "GET", "/"+randomString(15), "", "", nil, 404)
 	handler := a.Routes()
 	const visits = 12
 	results := make(chan bool, visits)
 	for range visits {
 		go func() {
 			w := httptest.NewRecorder()
-			handler.ServeHTTP(w, httptest.NewRequest("GET", "/s/"+code, nil))
+			handler.ServeHTTP(w, httptest.NewRequest("GET", "/"+code, nil))
 			results <- w.Code == 302 && w.Header().Get("Location") == "https://example.org/"
 		}()
 	}
@@ -293,5 +293,16 @@ func TestRedirect(t *testing.T) {
 	err := a.db.QueryRow("SELECT clicks FROM links WHERE code=$1", code).Scan(&clicks)
 	if err != nil || clicks != visits {
 		t.Fatalf("expected %d clicks, got %d: %v", visits, clicks, err)
+	}
+}
+
+// The old /s/ address keeps working for links shared before the change.
+func TestLegacyPath(t *testing.T) {
+	a := testApp(t)
+	code := guestLink(t, a, "")
+	request(t, a, "GET", "/s/"+code, "", "", nil, 302)
+	var clicks int
+	if err := a.db.QueryRow("SELECT clicks FROM links WHERE code=$1", code).Scan(&clicks); err != nil || clicks != 1 {
+		t.Fatalf("expected one click, got %d: %v", clicks, err)
 	}
 }

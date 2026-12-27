@@ -170,7 +170,7 @@ class _ConnectState extends State<Connect> {
               ),
               (
                 name: 'Limits',
-                text: '120 requests a minute and 100 new links an hour for your account, shared with the API.',
+                text: 'As many links as you like, with up to 120 requests a minute for your account, shared with the API.',
                 code: false,
               ),
             ]),

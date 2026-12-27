@@ -11,7 +11,7 @@ export default function Campaign({ code }: CampaignProps) {
   const [source, setSource] = useState("");
   const [campaign, setCampaign] = useState("");
   const [status, setStatus] = useState("");
-  const url = new URL("/s/" + code, location.origin);
+  const url = new URL("/" + code, location.origin);
   if (source.trim()) url.searchParams.set("utm_source", source.trim());
   if (campaign.trim()) url.searchParams.set("utm_campaign", campaign.trim());
   async function copy() {

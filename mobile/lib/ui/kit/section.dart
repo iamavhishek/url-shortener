@@ -105,16 +105,41 @@ class SampleBadge extends StatelessWidget {
   const SampleBadge({super.key});
 
   @override
+  Widget build(BuildContext context) =>
+      _Badge('Sample data', color: context.tone.text, fill: context.tone.fill);
+}
+
+/// On a link that was taken down for breaking the rules.
+class BlockedBadge extends StatelessWidget {
+  const BlockedBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Blocked. It was reported as harmful, so it opens a warning.',
+    excludeSemantics: true,
+    child: _Badge(
+      'Blocked',
+      color: context.tone.negative,
+      fill: context.tone.negativeTint,
+    ),
+  );
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge(this.label, {required this.color, required this.fill});
+
+  final String label;
+  final Color color;
+  final Color fill;
+
+  @override
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(top: 8),
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      color: context.tone.fill,
+      color: fill,
       borderRadius: BorderRadius.circular(6),
     ),
-    child: Text(
-      'Sample data',
-      style: context.styles.tiny.copyWith(color: context.tone.text),
-    ),
+    child: Text(label, style: context.styles.tiny.copyWith(color: color)),
   );
 }

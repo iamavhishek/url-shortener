@@ -127,7 +127,7 @@ class VisitRow extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            showLink ? '/s/${visit.code}' : source,
+                            showLink ? '/${visit.code}' : source,
                             style: context.styles.strong,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

@@ -30,7 +30,7 @@ export const titles: Record<BreakdownKey, string> = {
   aiBots: "AI bots",
 };
 export function nameFor(key: BreakdownKey, value: string): string {
-  if (value) return key === "links" ? "/s/" + value : value;
+  if (value) return key === "links" ? "/" + value : value;
   if (key === "referrers") return "Direct or unknown";
   if (key === "campaigns" || key === "sources") return "Untagged";
   return "Unknown";

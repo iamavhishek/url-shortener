@@ -55,7 +55,7 @@ import 'theme.dart';
   return (
     '${number(news.clicks)} new ${news.clicks == 1 ? 'click' : 'clicks'} since your last visit',
     top != null && links.length > 1
-        ? '$seen /s/${top.code} got the most, with ${number(top.clicks)}.'
+        ? '$seen /${top.code} got the most, with ${number(top.clicks)}.'
         : seen,
   );
 }

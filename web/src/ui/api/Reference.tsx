@@ -34,8 +34,8 @@ export default function Reference() {
           </dd>
           <dt>Limits</dt>
           <dd>
-            120 requests a minute and 100 new links an hour for your account.
-            Above that, the answer is 429 with a <code>Retry-After</code> header.
+            You can make as many links as you like, with up to 120 requests a
+            minute for your account. Above that, the answer is 429 with a <code>Retry-After</code> header.
           </dd>
           <dt>Security</dt>
           <dd>

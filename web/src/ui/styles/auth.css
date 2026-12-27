@@ -5,9 +5,6 @@
   min-height: 100dvh;
   padding-bottom: 10px;
 }
-.auth .home-bar .wordmark {
-  text-decoration: none;
-}
 .auth-sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -43,6 +40,25 @@
 }
 .auth-form .primary {
   margin-top: 4px;
+}
+.auth-form .auth-forgot {
+  justify-self: end;
+  margin-top: -8px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.auth-form .auth-forgot:hover {
+  color: var(--text);
+}
+.auth-sub b {
+  color: var(--text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.auth-switch .button {
+  font-size: inherit;
+  text-decoration: underline;
 }
 .auth-switch {
   margin-top: 20px;

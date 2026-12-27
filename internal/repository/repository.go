@@ -2,6 +2,7 @@
 package repository
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 )
@@ -13,6 +14,8 @@ var (
 	ErrConflict = errors.New("conflict")
 	// ErrLimit means the user has reached the maximum number of items.
 	ErrLimit = errors.New("limit")
+	// ErrBlocked means the link was blocked by the operator and cannot be opened or deleted.
+	ErrBlocked = errors.New("blocked")
 )
 
 // Repositories groups the database access used by the HTTP handlers.
@@ -21,6 +24,9 @@ type Repositories struct {
 	Sessions *SessionRepository
 	Links    *LinkRepository
 	Keys     *KeyRepository
+	Reports  *ReportRepository
+	Resets   *PasswordResetRepository
+	Ping     func(context.Context) error
 }
 
 // New builds the repositories around a shared connection pool.
@@ -30,5 +36,8 @@ func New(db *sql.DB) Repositories {
 		Sessions: &SessionRepository{db: db},
 		Links:    &LinkRepository{db: db},
 		Keys:     &KeyRepository{db: db},
+		Reports:  &ReportRepository{db: db},
+		Resets:   &PasswordResetRepository{db: db},
+		Ping:     db.PingContext,
 	}
 }

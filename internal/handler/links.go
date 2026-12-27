@@ -29,8 +29,18 @@ func (h *Handler) createLink(w http.ResponseWriter, r *http.Request) {
 		}
 		owner = &id
 	}
+	var guest attempt
+	if owner == nil {
+		var ok bool
+		if guest, ok = h.guestAllowed(w, r); !ok {
+			return
+		}
+	}
 	item, ok := h.createLinkFor(w, r, owner)
 	if !ok {
+		if owner == nil {
+			h.limits.undo(guest)
+		}
 		return
 	}
 	respond(w, 201, item)
@@ -59,10 +69,16 @@ func (h *Handler) newLink(ctx context.Context, destination, alias string, owner 
 	if alias != "" && !validAlias.MatchString(alias) {
 		return model.Link{}, refusal{400, "Use 3–40 letters, digits, hyphens or underscores."}
 	}
+	if alias != "" && reserved(alias) {
+		return model.Link{}, refusal{409, "That alias is taken. Try another one."}
+	}
 	for attempt := 0; attempt < 3; attempt++ {
 		code := alias
 		if code == "" {
 			code = randomString(6)
+			if reserved(code) {
+				continue
+			}
 		}
 		item, err := h.repos.Links.Create(ctx, code, destination, owner)
 		if !errors.Is(err, repository.ErrConflict) {
@@ -84,7 +100,11 @@ func (h *Handler) redirect(w http.ResponseWriter, r *http.Request) {
 	}
 	destination, err := h.repos.Links.Destination(r.Context(), r.PathValue("code"), event)
 	if errors.Is(err, repository.ErrNotFound) {
-		http.NotFound(w, r)
+		notice(w, 404, "This link doesn’t exist", "Check the address for typing mistakes. The person who shared it may also have deleted it.")
+		return
+	}
+	if errors.Is(err, repository.ErrBlocked) {
+		notice(w, 410, "This link was blocked", "It was reported as harmful, so Snip no longer opens it.")
 		return
 	}
 	if err != nil {
@@ -92,6 +112,8 @@ func (h *Handler) redirect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
+	// Keep the referrer of the page the link was clicked on for the destination.
+	w.Header().Del("Referrer-Policy")
 	http.Redirect(w, r, destination, http.StatusFound)
 }
 
@@ -128,7 +150,7 @@ func (h *Handler) deleteLink(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) deleteLinkFor(w http.ResponseWriter, r *http.Request, owner int64) bool {
-	if err := missing(h.repos.Links.Delete(r.Context(), r.PathValue("code"), owner)); err != nil {
+	if err := deleteError(h.repos.Links.Delete(r.Context(), r.PathValue("code"), owner)); err != nil {
 		fail(w, err)
 		return false
 	}
@@ -150,4 +172,12 @@ func missing(err error) error {
 		return refusal{404, "Link not found."}
 	}
 	return err
+}
+
+// deleteError explains why a link could not be deleted.
+func deleteError(err error) error {
+	if errors.Is(err, repository.ErrBlocked) {
+		return refusal{403, "This link was blocked and can’t be deleted."}
+	}
+	return missing(err)
 }

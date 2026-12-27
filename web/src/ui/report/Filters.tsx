@@ -24,7 +24,7 @@ export default function Filters({
         value={selected}
         options={[
           { value: "", label: "All links" },
-          ...links.map(({ code }) => ({ value: code, label: "/s/" + code })),
+          ...links.map(({ code }) => ({ value: code, label: "/" + code })),
         ]}
         onChange={pick}
       />

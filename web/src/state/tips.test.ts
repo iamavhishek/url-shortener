@@ -12,6 +12,7 @@ const link = (code: string, clicks: number, daily: number[] = []): Link => ({
   clicks,
   created: new Date(now - 30 * day).toISOString(),
   daily: daily.length ? daily : new Array(14).fill(0),
+  blocked: false,
 });
 
 const sample = (code: string, daily: number[] = []): SampleLink => ({

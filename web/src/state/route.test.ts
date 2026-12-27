@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { authPaths, navigate, parseAuth, parseRoute, routePath, tabs } from "./route.ts";
+import { authPaths, navigate, parseAuth, parsePublic, parseRoute, routePath, tabs } from "./route.ts";
 import type { Route } from "./route.ts";
 
 test("only dashboard paths are routed", () => {
@@ -157,4 +157,13 @@ test("navigate pushes, replaces and ignores the current path", () => {
     if (original) Object.defineProperty(globalThis, "window", original);
     else delete (globalThis as { window?: unknown }).window;
   }
+});
+
+test("public pages have their own addresses", () => {
+  assert.equal(parsePublic("/forgot"), "forgot");
+  assert.equal(parsePublic("/reset"), "reset");
+  assert.equal(parsePublic("/report"), "report");
+  assert.equal(parsePublic("/privacy"), "privacy");
+  for (const path of ["/", "/login", "/privacy/x", "/toString"])
+    assert.equal(parsePublic(path), null, path);
 });

@@ -107,7 +107,7 @@ export default function Features() {
                 </div>
                 {demoLinks.slice(0, 3).map((link) => (
                   <div key={link.code}>
-                    <b>/s/{link.code}</b>
+                    <b>/{link.code}</b>
                     <span>{link.url}</span>
                     <em>{number(link.clicks)}</em>
                   </div>
@@ -143,7 +143,7 @@ export default function Features() {
               <div className="mini mini-clicks">
                 {report.recent.slice(0, 5).map((visit) => (
                   <div key={visit.time}>
-                    <b>/s/{visit.code}</b>
+                    <b>/{visit.code}</b>
                     <span>{nameFor("referrers", visit.referrer)}</span>
                     <span>{visit.country}</span>
                     <span>{visit.device}</span>

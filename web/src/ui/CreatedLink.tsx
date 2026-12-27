@@ -18,11 +18,11 @@ export default function CreatedLink({ link, dismiss }: CreatedLinkProps) {
       <div className="made-text">
         <p role="status">Your link is ready</p>
         <a
-          href={location.origin + "/s/" + link.code}
+          href={location.origin + "/" + link.code}
           target="_blank"
           rel="noreferrer"
         >
-          {location.host}/s/
+          {location.host}/
           <wbr />
           {link.code}
         </a>

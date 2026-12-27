@@ -61,17 +61,48 @@ func (r *UserRepository) ByID(ctx context.Context, id int64) (model.User, string
 	return user, hash, err
 }
 
+// ByEmail returns the user with that email, or ErrNotFound.
+func (r *UserRepository) ByEmail(ctx context.Context, email string) (model.User, error) {
+	return scanUser(r.db.QueryRowContext(ctx,
+		"SELECT "+userColumns+" FROM users WHERE email=$1", email))
+}
+
 // UpdateProfile stores the name, email and phone. It returns ErrConflict when
 // another account has the email.
 func (r *UserRepository) UpdateProfile(ctx context.Context, user model.User) (model.User, error) {
-	updated, err := scanUser(r.db.QueryRowContext(ctx,
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return model.User{}, err
+	}
+	defer tx.Rollback()
+	var oldEmail string
+	err = tx.QueryRowContext(ctx, "SELECT email FROM users WHERE id=$1 FOR UPDATE", user.ID).Scan(&oldEmail)
+	if errors.Is(err, sql.ErrNoRows) {
+		return model.User{}, ErrNotFound
+	}
+	if err != nil {
+		return model.User{}, err
+	}
+	updated, err := scanUser(tx.QueryRowContext(ctx,
 		"UPDATE users SET email=$2,first_name=$3,last_name=$4,phone=$5 WHERE id=$1 RETURNING "+userColumns,
 		user.ID, user.Email, user.FirstName, user.LastName, user.Phone))
-	var pg *pgconn.PgError
-	if errors.As(err, &pg) && pg.Code == uniqueViolation {
-		return model.User{}, ErrConflict
+	if err != nil {
+		var pg *pgconn.PgError
+		if errors.As(err, &pg) && pg.Code == uniqueViolation {
+			return model.User{}, ErrConflict
+		}
+		return model.User{}, err
 	}
-	return updated, err
+	// A link sent to the old mailbox must not reset the new account.
+	if oldEmail != user.Email {
+		if _, err := tx.ExecContext(ctx, "DELETE FROM password_resets WHERE user_id=$1", user.ID); err != nil {
+			return model.User{}, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return model.User{}, err
+	}
+	return updated, nil
 }
 
 // SetEnabled turns the API and the MCP server on or off. A nil value stays as it is.
@@ -81,7 +112,8 @@ func (r *UserRepository) SetEnabled(ctx context.Context, id int64, api, mcp *boo
  WHERE id=$1 RETURNING `+userColumns, id, api, mcp))
 }
 
-// ChangePassword stores a new hash and ends every session except the one kept.
+// ChangePassword stores a new hash, ends every session except the one kept and
+// clears reset links.
 func (r *UserRepository) ChangePassword(ctx context.Context, id int64, hash string, keep []byte) error {
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -92,6 +124,9 @@ func (r *UserRepository) ChangePassword(ctx context.Context, id int64, hash stri
 		return err
 	}
 	if _, err := tx.ExecContext(ctx, "DELETE FROM sessions WHERE user_id=$1 AND token_hash<>$2", id, keep); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM password_resets WHERE user_id=$1", id); err != nil {
 		return err
 	}
 	return tx.Commit()

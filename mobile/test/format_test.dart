@@ -51,7 +51,7 @@ void main() {
   });
 
   test('nameFor labels empty values by breakdown', () {
-    expect(nameFor(BreakdownKey.links, 'abc'), '/s/abc');
+    expect(nameFor(BreakdownKey.links, 'abc'), '/abc');
     expect(nameFor(BreakdownKey.countries, 'India'), 'India');
     expect(nameFor(BreakdownKey.referrers, ''), 'Direct or unknown');
     expect(nameFor(BreakdownKey.campaigns, ''), 'Untagged');

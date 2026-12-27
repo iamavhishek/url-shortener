@@ -59,7 +59,7 @@ void main() {
       1200,
     );
     await tester.waitFor(find.text('Latest clicks'));
-    await tester.tapOn(find.text('/s/$code'));
+    await tester.tapOn(find.text('/$code'));
     await tester.waitFor(find.text('Copy link'));
     await tester.waitFor(find.text('Clicks in the last 30 days'));
 

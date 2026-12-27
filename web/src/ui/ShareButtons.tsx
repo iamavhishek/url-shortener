@@ -23,7 +23,7 @@ export default function ShareButtons({
 }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
   const [qr, setQr] = useState(false);
-  const short = location.origin + "/s/" + code;
+  const short = location.origin + "/" + code;
   const label = copied ? "Copied" : "Copy link";
   async function copy() {
     try {

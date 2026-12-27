@@ -136,7 +136,7 @@ class _ActivityState extends State<_Activity> {
                     options: [
                       (value: '', label: 'All links'),
                       for (final link in state.links!)
-                        (value: link.code, label: '/s/${link.code}'),
+                        (value: link.code, label: '/${link.code}'),
                     ],
                     onChanged: (code) => context.go(
                       code.isEmpty ? '/activity' : '/activity?link=$code',

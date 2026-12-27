@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$Link {
 
  String get code; String get url; int get clicks; DateTime? get created;/// Clicks on each of the last 14 UTC days, oldest first.
- List<int> get daily;/// Made up, for looking around.
+ List<int> get daily;/// Taken down for breaking the rules, so it opens a warning instead.
+ bool get blocked;/// Made up, for looking around.
 @JsonKey(includeFromJson: false, includeToJson: false) bool get sample;
 /// Create a copy of Link
 /// with the given fields replaced by the non-null parameter values.
@@ -32,20 +33,20 @@ $LinkCopyWith<Link> get copyWith => _$LinkCopyWithImpl<Link>(this as Link, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Link;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Link&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.clicks, _this.clicks) || other.clicks == _this.clicks)&&(identical(other.created, _this.created) || other.created == _this.created)&&const DeepCollectionEquality().equals(other.daily, _this.daily)&&(identical(other.sample, _this.sample) || other.sample == _this.sample));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Link&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.clicks, _this.clicks) || other.clicks == _this.clicks)&&(identical(other.created, _this.created) || other.created == _this.created)&&const DeepCollectionEquality().equals(other.daily, _this.daily)&&(identical(other.blocked, _this.blocked) || other.blocked == _this.blocked)&&(identical(other.sample, _this.sample) || other.sample == _this.sample));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Link;
-  return Object.hash(runtimeType,_this.code,_this.url,_this.clicks,_this.created,const DeepCollectionEquality().hash(_this.daily),_this.sample);
+  return Object.hash(runtimeType,_this.code,_this.url,_this.clicks,_this.created,const DeepCollectionEquality().hash(_this.daily),_this.blocked,_this.sample);
 }
 
 @override
 String toString() {
   final _this = this as Link;
-  return 'Link(code: ${_this.code}, url: ${_this.url}, clicks: ${_this.clicks}, created: ${_this.created}, daily: ${_this.daily}, sample: ${_this.sample})';
+  return 'Link(code: ${_this.code}, url: ${_this.url}, clicks: ${_this.clicks}, created: ${_this.created}, daily: ${_this.daily}, blocked: ${_this.blocked}, sample: ${_this.sample})';
 }
 
 
@@ -56,7 +57,7 @@ abstract mixin class $LinkCopyWith<$Res>  {
   factory $LinkCopyWith(Link value, $Res Function(Link) _then) = _$LinkCopyWithImpl;
 @useResult
 $Res call({
- String code, String url, int clicks, DateTime? created, List<int> daily,@JsonKey(includeFromJson: false, includeToJson: false) bool sample
+ String code, String url, int clicks, DateTime? created, List<int> daily, bool blocked,@JsonKey(includeFromJson: false, includeToJson: false) bool sample
 });
 
 
@@ -73,14 +74,15 @@ class _$LinkCopyWithImpl<$Res>
 
 /// Create a copy of Link
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? code = null,Object? url = null,Object? clicks = null,Object? created = freezed,Object? daily = null,Object? sample = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? code = null,Object? url = null,Object? clicks = null,Object? created = freezed,Object? daily = null,Object? blocked = null,Object? sample = null,}) {
   return _then(Link(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,clicks: null == clicks ? _self.clicks : clicks // ignore: cast_nullable_to_non_nullable
 as int,created: freezed == created ? _self.created : created // ignore: cast_nullable_to_non_nullable
 as DateTime?,daily: null == daily ? _self.daily : daily // ignore: cast_nullable_to_non_nullable
-as List<int>,sample: null == sample ? _self.sample : sample // ignore: cast_nullable_to_non_nullable
+as List<int>,blocked: null == blocked ? _self.blocked : blocked // ignore: cast_nullable_to_non_nullable
+as bool,sample: null == sample ? _self.sample : sample // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -166,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String code,  String url,  int clicks,  DateTime? created,  List<int> daily, @JsonKey(includeFromJson: false, includeToJson: false)  bool sample)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String code,  String url,  int clicks,  DateTime? created,  List<int> daily,  bool blocked, @JsonKey(includeFromJson: false, includeToJson: false)  bool sample)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Link() when $default != null:
-return $default(_that.code,_that.url,_that.clicks,_that.created,_that.daily,_that.sample);case _:
+return $default(_that.code,_that.url,_that.clicks,_that.created,_that.daily,_that.blocked,_that.sample);case _:
   return orElse();
 
 }
@@ -187,10 +189,10 @@ return $default(_that.code,_that.url,_that.clicks,_that.created,_that.daily,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String code,  String url,  int clicks,  DateTime? created,  List<int> daily, @JsonKey(includeFromJson: false, includeToJson: false)  bool sample)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String code,  String url,  int clicks,  DateTime? created,  List<int> daily,  bool blocked, @JsonKey(includeFromJson: false, includeToJson: false)  bool sample)  $default,) {final _that = this;
 switch (_that) {
 case _Link():
-return $default(_that.code,_that.url,_that.clicks,_that.created,_that.daily,_that.sample);case _:
+return $default(_that.code,_that.url,_that.clicks,_that.created,_that.daily,_that.blocked,_that.sample);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +209,10 @@ return $default(_that.code,_that.url,_that.clicks,_that.created,_that.daily,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String code,  String url,  int clicks,  DateTime? created,  List<int> daily, @JsonKey(includeFromJson: false, includeToJson: false)  bool sample)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String code,  String url,  int clicks,  DateTime? created,  List<int> daily,  bool blocked, @JsonKey(includeFromJson: false, includeToJson: false)  bool sample)?  $default,) {final _that = this;
 switch (_that) {
 case _Link() when $default != null:
-return $default(_that.code,_that.url,_that.clicks,_that.created,_that.daily,_that.sample);case _:
+return $default(_that.code,_that.url,_that.clicks,_that.created,_that.daily,_that.blocked,_that.sample);case _:
   return null;
 
 }
@@ -222,7 +224,7 @@ return $default(_that.code,_that.url,_that.clicks,_that.created,_that.daily,_tha
 @JsonSerializable()
 
 class _Link implements Link {
-  const _Link({required this.code, required this.url, required this.clicks, this.created,  List<int> daily = const <int>[], @JsonKey(includeFromJson: false, includeToJson: false) this.sample = false}): _daily = daily;
+  const _Link({required this.code, required this.url, required this.clicks, this.created,  List<int> daily = const <int>[], this.blocked = false, @JsonKey(includeFromJson: false, includeToJson: false) this.sample = false}): _daily = daily;
   factory _Link.fromJson(Map<String, dynamic> json) => _$LinkFromJson(json);
 
 @override final  String code;
@@ -238,6 +240,8 @@ class _Link implements Link {
   return EqualUnmodifiableListView(_daily);
 }
 
+/// Taken down for breaking the rules, so it opens a warning instead.
+@override@JsonKey() final  bool blocked;
 /// Made up, for looking around.
 @override@JsonKey(includeFromJson: false, includeToJson: false) final  bool sample;
 
@@ -254,18 +258,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Link&&(identical(other.code, code) || other.code == code)&&(identical(other.url, url) || other.url == url)&&(identical(other.clicks, clicks) || other.clicks == clicks)&&(identical(other.created, created) || other.created == created)&&const DeepCollectionEquality().equals(other.daily, _daily)&&(identical(other.sample, sample) || other.sample == sample));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Link&&(identical(other.code, code) || other.code == code)&&(identical(other.url, url) || other.url == url)&&(identical(other.clicks, clicks) || other.clicks == clicks)&&(identical(other.created, created) || other.created == created)&&const DeepCollectionEquality().equals(other.daily, _daily)&&(identical(other.blocked, blocked) || other.blocked == blocked)&&(identical(other.sample, sample) || other.sample == sample));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,code,url,clicks,created,const DeepCollectionEquality().hash(_daily),sample);
+    return Object.hash(runtimeType,code,url,clicks,created,const DeepCollectionEquality().hash(_daily),blocked,sample);
 }
 
 @override
 String toString() {
-    return 'Link(code: $code, url: $url, clicks: $clicks, created: $created, daily: $daily, sample: $sample)';
+    return 'Link(code: $code, url: $url, clicks: $clicks, created: $created, daily: $daily, blocked: $blocked, sample: $sample)';
 }
 
 
@@ -276,7 +280,7 @@ abstract mixin class _$LinkCopyWith<$Res> implements $LinkCopyWith<$Res> {
   factory _$LinkCopyWith(_Link value, $Res Function(_Link) _then) = __$LinkCopyWithImpl;
 @override @useResult
 $Res call({
- String code, String url, int clicks, DateTime? created, List<int> daily,@JsonKey(includeFromJson: false, includeToJson: false) bool sample
+ String code, String url, int clicks, DateTime? created, List<int> daily, bool blocked,@JsonKey(includeFromJson: false, includeToJson: false) bool sample
 });
 
 
@@ -293,14 +297,15 @@ class __$LinkCopyWithImpl<$Res>
 
 /// Create a copy of Link
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? url = null,Object? clicks = null,Object? created = freezed,Object? daily = null,Object? sample = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? url = null,Object? clicks = null,Object? created = freezed,Object? daily = null,Object? blocked = null,Object? sample = null,}) {
   return _then(_Link(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,clicks: null == clicks ? _self.clicks : clicks // ignore: cast_nullable_to_non_nullable
 as int,created: freezed == created ? _self.created : created // ignore: cast_nullable_to_non_nullable
 as DateTime?,daily: null == daily ? _self._daily : daily // ignore: cast_nullable_to_non_nullable
-as List<int>,sample: null == sample ? _self.sample : sample // ignore: cast_nullable_to_non_nullable
+as List<int>,blocked: null == blocked ? _self.blocked : blocked // ignore: cast_nullable_to_non_nullable
+as bool,sample: null == sample ? _self.sample : sample // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

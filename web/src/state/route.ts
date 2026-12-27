@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { AuthMode } from "../types.ts";
+import type { AuthMode, PublicPage } from "../types.ts";
 
 export const tabs = ["Home", "Links", "Activity", "API", "MCP", "Settings"] as const;
 export type Tab = (typeof tabs)[number];
@@ -53,6 +53,18 @@ export function parseAuth(pathname: string): AuthMode | null {
   return pathname === authPaths.register ? "register" : null;
 }
 
+export const publicPaths: Record<PublicPage, string> = {
+  forgot: "/forgot",
+  reset: "/reset",
+  report: "/report",
+  privacy: "/privacy",
+};
+
+export function parsePublic(pathname: string): PublicPage | null {
+  const pages = Object.keys(publicPaths) as PublicPage[];
+  return pages.find((page) => publicPaths[page] === pathname) ?? null;
+}
+
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void): () => void {
@@ -90,4 +102,8 @@ export function useRoute(): Route | null {
 
 export function useAuthRoute(): AuthMode | null {
   return parseAuth(splitPath(useSyncExternalStore(subscribe, snapshot))[0]);
+}
+
+export function usePublicPage(): PublicPage | null {
+  return parsePublic(splitPath(useSyncExternalStore(subscribe, snapshot))[0]);
 }

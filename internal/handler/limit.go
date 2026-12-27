@@ -16,7 +16,9 @@ const (
 	addressLimit = 30 // wrong passwords and sign-ups from one address
 
 	requestLimit = 120 // API and MCP requests of one account each minute
-	createLimit  = 100 // links one account creates through them each hour
+	guestLimit   = 10  // links one address makes without an account each day
+	guestWindow  = 24 * time.Hour
+	reportLimit  = 10 // reports one address sends each hour
 )
 
 type attempt struct {
@@ -107,8 +109,24 @@ func byRequest(id int64) attempt {
 	return attempt{"request " + strconv.FormatInt(id, 10), requestLimit, time.Minute}
 }
 
-func byCreate(id int64) attempt {
-	return attempt{"create " + strconv.FormatInt(id, 10), createLimit, time.Hour}
+func (h *Handler) byGuest(r *http.Request) attempt {
+	return attempt{"guest " + addressKey(h.clientIP(r)), guestLimit, guestWindow}
+}
+
+func (h *Handler) byReport(r *http.Request) attempt {
+	return attempt{"report " + addressKey(h.clientIP(r)), reportLimit, time.Hour}
+}
+
+// guestAllowed counts one guest link, or answers 429 when the address is used up.
+func (h *Handler) guestAllowed(w http.ResponseWriter, r *http.Request) (attempt, bool) {
+	a := h.byGuest(r)
+	wait := h.takeLimit(a)
+	if wait == 0 {
+		return a, true
+	}
+	w.Header().Set("Retry-After", strconv.Itoa(int(math.Ceil(wait.Seconds()))))
+	problem(w, 429, fmt.Sprintf("You can make %d links a day without an account. Sign up for free to make as many as you like.", guestLimit))
+	return a, false
 }
 
 // addressKey groups IPv6 by /64, because one customer usually holds a whole /64.
