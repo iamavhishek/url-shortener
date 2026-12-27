@@ -1,0 +1,276 @@
+/* Features beside the login and sign-up forms, one at a time. */
+.slider {
+  width: min(480px, 100%);
+  margin-inline: auto;
+}
+.slider > ul {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.slider > ul::-webkit-scrollbar {
+  display: none;
+}
+.slider > ul > li {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.slide-art {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: 300px;
+  margin-bottom: 28px;
+  padding: 28px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  align-items: center;
+}
+.auth .slider h2 {
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: -0.03em;
+}
+.slider li > p {
+  margin-top: 4px;
+  color: var(--text-2);
+}
+.slider-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 22px;
+}
+.slider-dots {
+  display: flex;
+  margin: 0 auto 0 -4px;
+}
+.slider-dots button {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+.slider-dots button::before {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+  content: "";
+  transition:
+    width 0.2s,
+    background-color 0.2s;
+}
+.slider-dots button:hover::before {
+  background: var(--mute);
+}
+.slider-dots button[aria-current]::before {
+  width: 30px;
+  background: var(--text);
+}
+
+/* Each drawing uses the pieces and numbers of the real product. */
+.art-report {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+.art-report p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.art-report b,
+.art-alias b,
+.art-tags dd,
+.art-chat b {
+  font-weight: 600;
+}
+.art-report small {
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--fill);
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 18px;
+}
+.art-report div > span {
+  display: block;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 19px;
+}
+.art-report strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 42px;
+  letter-spacing: -0.035em;
+}
+.art-report em {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--positive-tint);
+  color: var(--positive);
+  font-size: 13px;
+  font-style: normal;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.art-report .spark {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.art-report .spark-line {
+  fill: none;
+  stroke: var(--data);
+  stroke-width: 2;
+}
+.art-report .spark-area {
+  fill: var(--data);
+  opacity: 0.08;
+}
+.art-alias {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 14px;
+}
+.art-alias > span {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.art-alias svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-2);
+}
+.art-alias > b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 12px 14px 12px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.art-alias small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 3px 8px 3px 6px;
+  border-radius: 6px;
+  background: var(--positive-tint);
+  color: var(--positive);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.art-alias small svg {
+  width: 13px;
+  height: 13px;
+  color: inherit;
+}
+.art-qr {
+  justify-self: center;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+/* Not one of the small icons in the list. */
+.slider .art-qr svg {
+  display: block;
+  width: 184px;
+  height: 184px;
+}
+.home .art-tags {
+  display: grid;
+  gap: 8px;
+}
+.art-tags > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 42px;
+  padding: 0 14px;
+}
+.art-tags dt,
+.art-tags dd {
+  position: relative;
+  z-index: 1;
+}
+.art-tags i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 7px;
+  background: var(--fill);
+}
+.art-chat {
+  display: grid;
+  gap: 12px;
+}
+.art-chat p {
+  max-width: 86%;
+  padding: 11px 15px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--fill);
+}
+.art-chat p:first-child {
+  justify-self: end;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (max-width: 960px) {
+  .slide-art {
+    height: 196px;
+    margin-bottom: 18px;
+    padding: 20px;
+  }
+  .auth .slider h2 {
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .slider-bar {
+    margin-top: 14px;
+  }
+  .art-report {
+    gap: 8px;
+  }
+  .art-report strong {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .art-qr {
+    padding: 4px;
+  }
+  .slider .art-qr svg {
+    width: 142px;
+    height: 142px;
+  }
+  .home .art-tags {
+    gap: 4px;
+  }
+  .art-tags > div {
+    height: 35px;
+  }
+}

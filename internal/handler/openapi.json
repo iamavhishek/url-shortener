@@ -1,0 +1,735 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Snip API",
+    "version": "1.0.0",
+    "summary": "Make short links and read their clicks.",
+    "description": "Create an API key on the API page of the dashboard and send it as a bearer token. A key has one of four kinds of access: read, create, read_create or full (which can also delete). Each account can send 120 requests a minute and create 100 links an hour."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/links": {
+      "get": {
+        "operationId": "listLinks",
+        "summary": "List links",
+        "description": "Every saved link, newest first. Needs read access.",
+        "responses": {
+          "200": {
+            "description": "The links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "links"
+                  ],
+                  "properties": {
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Link"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no access to this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, or too many new links. Wait for Retry-After seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait"
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createLink",
+        "summary": "Create a link",
+        "description": "Needs create access.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewLink"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong. The message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no access to this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The alias is taken.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, or too many new links. Wait for Retry-After seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/links/{code}": {
+      "parameters": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "description": "The end of the short link",
+          "schema": {
+            "type": "string"
+          },
+          "example": "spring-sale"
+        }
+      ],
+      "get": {
+        "operationId": "getLink",
+        "summary": "Get one link",
+        "description": "Needs read access.",
+        "responses": {
+          "200": {
+            "description": "The link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no access to this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, or too many new links. Wait for Retry-After seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteLink",
+        "summary": "Delete a link",
+        "description": "Deletes the link and its click history for good. Needs full access.",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no access to this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, or too many new links. Wait for Retry-After seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics": {
+      "get": {
+        "operationId": "getReport",
+        "summary": "Read a click report",
+        "description": "For every link, or for one. Needs read access.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "description": "One link. Every link when left out.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "description": "UTC days to cover, including today",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7",
+                "30",
+                "90",
+                "all"
+              ],
+              "default": "30"
+            }
+          },
+          {
+            "name": "excludeBots",
+            "in": "query",
+            "description": "Leave likely bots out",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong. The message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no access to this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, or too many new links. Wait for Retry-After seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getDescription",
+        "summary": "This description",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "An OpenAPI document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An API key, which starts with snip_"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong, in plain words"
+          }
+        }
+      },
+      "NewLink": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 4096,
+            "description": "The full web address, with http:// or https://",
+            "examples": [
+              "https://example.org/spring"
+            ]
+          },
+          "alias": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{3,40}$",
+            "description": "The end of the short link. A random code when left out.",
+            "examples": [
+              "spring-sale"
+            ]
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "required": [
+          "code",
+          "url",
+          "clicks",
+          "created",
+          "daily",
+          "shortUrl"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "shortUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The address to share"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where it leads"
+          },
+          "clicks": {
+            "type": "integer",
+            "description": "All clicks since it was created"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Clicks on each of the last 14 UTC days, oldest first"
+          }
+        }
+      },
+      "Count": {
+        "type": "object",
+        "required": [
+          "name",
+          "count"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Empty when unknown or untagged"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      },
+      "Visit": {
+        "type": "object",
+        "required": [
+          "code",
+          "time",
+          "automated",
+          "ai"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "referrer": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "campaign": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "browser": {
+            "type": "string"
+          },
+          "os": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "automated": {
+            "type": "boolean",
+            "description": "A likely bot"
+          },
+          "ai": {
+            "type": "string",
+            "description": "The AI assistant whose bot this is or, when automated is false, whose chat a person came from. Empty for neither."
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "required": [
+          "start",
+          "daily",
+          "total",
+          "previous",
+          "breakdown",
+          "recent"
+        ],
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The first day"
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Clicks per day from start until today"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "previous": {
+            "type": "integer",
+            "description": "Clicks in the period of the same length before"
+          },
+          "breakdown": {
+            "type": "object",
+            "description": "The top 10 of each kind. A kind without clicks is left out.",
+            "properties": {
+              "links": {
+                "type": "array",
+                "description": "By link code",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "referrers": {
+                "type": "array",
+                "description": "Sites people came from",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "sources": {
+                "type": "array",
+                "description": "utm_source tags",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "campaigns": {
+                "type": "array",
+                "description": "utm_campaign tags",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "devices": {
+                "type": "array",
+                "description": "Kinds of device",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "browsers": {
+                "type": "array",
+                "description": "Browsers",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "systems": {
+                "type": "array",
+                "description": "Operating systems",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "countries": {
+                "type": "array",
+                "description": "Countries",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "regions": {
+                "type": "array",
+                "description": "Regions, for older clicks only",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "cities": {
+                "type": "array",
+                "description": "Cities, for older clicks only",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "traffic": {
+                "type": "array",
+                "description": "Likely bots and other traffic",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "assistants": {
+                "type": "array",
+                "description": "People who followed a link in an AI chat, by assistant",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              },
+              "aiBots": {
+                "type": "array",
+                "description": "Clicks by the AI assistants' own bots",
+                "items": {
+                  "$ref": "#/components/schemas/Count"
+                }
+              }
+            }
+          },
+          "recent": {
+            "type": "array",
+            "description": "The latest 25 clicks",
+            "items": {
+              "$ref": "#/components/schemas/Visit"
+            }
+          }
+        }
+      }
+    }
+  }
+}

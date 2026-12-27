@@ -25,19 +25,22 @@ export function useReport({
   exclude,
   links,
   tab,
-}: ReportOptions): { report: Report | null; issue: string } {
-  const [report, setReport] = useState<Report | null>(null);
+}: ReportOptions): { report: Report | null; days: Days; issue: string } {
+  const [loaded, setLoaded] = useState<{
+    code: string;
+    days: Days;
+    report: Report;
+  }>();
   const [issue, setIssue] = useState("");
   useEffect(() => {
     if (demo || !enabled) return;
     let current = true;
-    setReport(null);
     setIssue("");
     withSession((token) =>
       fetchReport({ code, days, excludeBots: exclude }, token),
     )
       .then((data) => {
-        if (current) setReport(data);
+        if (current) setLoaded({ code, days, report: data });
       })
       .catch((err: unknown) => {
         if (current) setIssue(errorMessage(err));
@@ -47,6 +50,12 @@ export function useReport({
     };
   }, [code, days, exclude, links, enabled, tab, demo]);
   if (demo && enabled)
-    return { report: sampleReport(code, days, exclude), issue: "" };
-  return { report, issue };
+    return { report: sampleReport(code, days, exclude), days, issue: "" };
+  // The last report of the same link stays up while a new range loads.
+  // Its own range comes along, so labels always match the numbers.
+  return {
+    days: loaded?.days ?? days,
+    report: enabled && loaded?.code === code ? loaded.report : null,
+    issue,
+  };
 }

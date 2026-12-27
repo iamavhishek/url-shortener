@@ -13,9 +13,16 @@ type Handler struct {
 	repos      repository.Repositories
 	secret     []byte
 	secure     bool
+	limits     limiter
+	noLimits   bool
 }
 
 // New builds a Handler from its repositories and settings.
 func New(repos repository.Repositories, secret []byte, secure bool) *Handler {
 	return &Handler{repos: repos, secret: secret, secure: secure}
+}
+
+// DisableLimits turns off the login and sign-up limits, for development only.
+func (h *Handler) DisableLimits() {
+	h.noLimits = true
 }

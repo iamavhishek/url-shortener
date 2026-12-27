@@ -1,0 +1,243 @@
+/* Loading: grey bars in the shape of the page, with one light passing over all of them. */
+.bone {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  border-radius: 5px;
+  background: var(--bone);
+}
+.sidebar .bone {
+  --bone: var(--line-2);
+  --bone-light: var(--line);
+}
+/* Quick answers never show the bars. */
+.shimmer {
+  animation: appear 0.2s 0.12s both;
+}
+.shimmer .bone {
+  background: linear-gradient(
+      100deg,
+      var(--bone) 40%,
+      var(--bone-light) 50%,
+      var(--bone) 60%
+    )
+    fixed 0 0 / 200vw 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position-x: 150vw;
+  }
+  to {
+    background-position-x: -50vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer .bone {
+    animation: none;
+  }
+}
+.bone-rows > div {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px 40px;
+  height: 64px;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+.bone-rows > div > span,
+.bone-total {
+  display: grid;
+  gap: 8px;
+}
+.bone-rows > div > span {
+  margin-left: -28px;
+}
+.bone-list {
+  display: grid;
+  gap: 24px;
+  padding: 12px var(--gutter) 28px;
+}
+.bone-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.bone-plot {
+  flex: 1;
+  padding: 24px var(--gutter);
+}
+.clicks-stats .bone + .bone {
+  margin-top: 8px;
+}
+.bone-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+}
+.boot-home .wordmark {
+  height: 64px;
+  margin-inline: max(24px, calc((100vw - 1280px) / 2 + 24px));
+}
+.boot-home .home-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: calc(100vh - 80px);
+}
+.boot-home .home-sheet > div {
+  align-content: center;
+  height: 480px;
+  padding: 0 48px;
+}
+.boot-home .home-sheet > div + div {
+  border-left: 1px solid var(--line);
+}
+
+/* Empty: one message over a faint outline of what will be here. */
+.workspace .sheet.empty {
+  position: relative;
+  display: grid;
+  padding: 64px var(--gutter);
+  overflow: hidden;
+  text-align: center;
+  place-items: center;
+}
+.empty.over-rows,
+.empty.over-chart {
+  min-height: 420px;
+}
+/* The outline runs to the bottom of the sheet. */
+.main:has(.content > .empty, .content > .clicks) {
+  display: flex;
+  flex-direction: column;
+}
+.content:has(> .empty, > .clicks) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+.content > .empty,
+.content > .clicks,
+.content > .clicks > .empty {
+  flex: 1;
+}
+.workspace .content > .empty:last-child,
+.workspace .content > .clicks > .empty {
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+}
+.empty-outline {
+  position: absolute;
+  inset: 0;
+  opacity: 0.75;
+  mask-image: linear-gradient(#000 30%, transparent 96%);
+}
+.over-chart .empty-outline {
+  top: 30%;
+  opacity: 1;
+  mask-image: linear-gradient(#000 40%, transparent);
+}
+.empty-outline svg {
+  width: 100%;
+  height: 100%;
+}
+.ghost-line {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+}
+.ghost-area {
+  fill: var(--hover);
+}
+.empty-text {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  max-width: 440px;
+}
+/* Clears the outline behind the words. */
+.over-rows .empty-text,
+.over-chart .empty-text {
+  padding: 28px 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: 0 16px 40px -20px rgba(20, 22, 30, 0.18);
+}
+.empty-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  place-items: center;
+}
+.empty-mark svg {
+  width: 18px;
+  height: 18px;
+}
+.workspace .empty h2 {
+  color: var(--text);
+  font-size: 16px;
+  line-height: 24px;
+}
+.empty p {
+  margin-top: 4px;
+  color: var(--text-2);
+  text-wrap: balance;
+}
+.empty p + button {
+  margin-top: 18px;
+}
+.clicks > .empty {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+}
+
+@media (max-width: 740px) {
+  .bone-rows > div {
+    grid-template-columns: 36px minmax(0, 1fr) 56px;
+    column-gap: 12px;
+  }
+  .bone-rows > div > span {
+    margin-left: 0;
+  }
+  .bone-rows > div > :last-child {
+    display: none;
+  }
+  .sidebar .bone-nav {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+    padding: 0;
+  }
+  .sidebar .bone-nav .bone:last-child {
+    max-width: 36px;
+    height: 8px !important;
+  }
+  .boot-home .home-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .boot-home .home-sheet > div {
+    height: auto;
+    padding: 32px 20px;
+  }
+  .boot-home .home-sheet > div + div {
+    border-left: 0;
+  }
+  .workspace .sheet.empty {
+    padding-block: 40px;
+  }
+}

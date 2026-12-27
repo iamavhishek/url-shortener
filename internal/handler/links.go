@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"net/url"
@@ -28,41 +29,50 @@ func (h *Handler) createLink(w http.ResponseWriter, r *http.Request) {
 		}
 		owner = &id
 	}
+	item, ok := h.createLinkFor(w, r, owner)
+	if !ok {
+		return
+	}
+	respond(w, 201, item)
+}
+
+// createLinkFor reads the request body and creates a link for a known owner.
+func (h *Handler) createLinkFor(w http.ResponseWriter, r *http.Request, owner *int64) (model.Link, bool) {
 	var input struct{ URL, Alias string }
 	if !readBody(w, r, &input) {
-		return
+		return model.Link{}, false
 	}
-	input.URL = strings.TrimSpace(input.URL)
-	if !validURL(input.URL) {
-		problem(w, 400, "Enter a valid http:// or https:// URL.")
-		return
+	item, err := h.newLink(r.Context(), input.URL, input.Alias, owner)
+	if err != nil {
+		fail(w, err)
+		return model.Link{}, false
 	}
-	if input.Alias != "" && !validAlias.MatchString(input.Alias) {
-		problem(w, 400, "Use 3–40 letters, digits, hyphens or underscores.")
-		return
-	}
+	return item, true
+}
 
+// newLink validates and creates a link. A bad input is a refusal.
+func (h *Handler) newLink(ctx context.Context, destination, alias string, owner *int64) (model.Link, error) {
+	destination = strings.TrimSpace(destination)
+	if !validURL(destination) {
+		return model.Link{}, refusal{400, "Enter a valid http:// or https:// URL."}
+	}
+	if alias != "" && !validAlias.MatchString(alias) {
+		return model.Link{}, refusal{400, "Use 3–40 letters, digits, hyphens or underscores."}
+	}
 	for attempt := 0; attempt < 3; attempt++ {
-		code := input.Alias
+		code := alias
 		if code == "" {
 			code = randomString(6)
 		}
-		item, err := h.repos.Links.Create(r.Context(), code, input.URL, owner)
-		if errors.Is(err, repository.ErrConflict) {
-			if input.Alias == "" {
-				continue
-			}
-			problem(w, 409, "That alias is taken. Try another one.")
-			return
+		item, err := h.repos.Links.Create(ctx, code, destination, owner)
+		if !errors.Is(err, repository.ErrConflict) {
+			return item, err
 		}
-		if err != nil {
-			serverError(w, err)
-			return
+		if alias != "" {
+			return model.Link{}, refusal{409, "That alias is taken. Try another one."}
 		}
-		respond(w, 201, item)
-		return
 	}
-	problem(w, 503, "Please try again.")
+	return model.Link{}, refusal{503, "Please try again."}
 }
 
 func (h *Handler) redirect(w http.ResponseWriter, r *http.Request) {
@@ -90,12 +100,20 @@ func (h *Handler) listLinks(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	items, err := h.repos.Links.ListByUser(r.Context(), id)
-	if err != nil {
-		serverError(w, err)
+	items, ok := h.listLinksFor(w, r, id)
+	if !ok {
 		return
 	}
 	respond(w, 200, items)
+}
+
+func (h *Handler) listLinksFor(w http.ResponseWriter, r *http.Request, owner int64) ([]model.Link, bool) {
+	items, err := h.repos.Links.ListByUser(r.Context(), owner)
+	if err != nil {
+		serverError(w, err)
+		return nil, false
+	}
+	return items, true
 }
 
 func (h *Handler) deleteLink(w http.ResponseWriter, r *http.Request) {
@@ -103,14 +121,33 @@ func (h *Handler) deleteLink(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	err := h.repos.Links.Delete(r.Context(), r.PathValue("code"), id)
-	if errors.Is(err, repository.ErrNotFound) {
-		problem(w, 404, "Link not found.")
-		return
-	}
-	if err != nil {
-		serverError(w, err)
+	if !h.deleteLinkFor(w, r, id) {
 		return
 	}
 	w.WriteHeader(204)
+}
+
+func (h *Handler) deleteLinkFor(w http.ResponseWriter, r *http.Request, owner int64) bool {
+	if err := missing(h.repos.Links.Delete(r.Context(), r.PathValue("code"), owner)); err != nil {
+		fail(w, err)
+		return false
+	}
+	return true
+}
+
+func (h *Handler) getLinkFor(w http.ResponseWriter, r *http.Request, owner int64) (model.Link, bool) {
+	item, err := h.repos.Links.Get(r.Context(), r.PathValue("code"), owner)
+	if err := missing(err); err != nil {
+		fail(w, err)
+		return model.Link{}, false
+	}
+	return item, true
+}
+
+// missing turns "no such row" into an answer. Another account's link looks the same.
+func missing(err error) error {
+	if errors.Is(err, repository.ErrNotFound) {
+		return refusal{404, "Link not found."}
+	}
+	return err
 }

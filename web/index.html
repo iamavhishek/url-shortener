@@ -3,6 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315161a'/%3E%3Cg transform='translate(7 7) scale(.75)' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17H7A5 5 0 0 1 7 7h2'/%3E%3Cpath d='M15 7h2a5 5 0 1 1 0 10h-2'/%3E%3Cpath d='M8 12h8'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <script>
+      // Before the first paint, so a dark page never flashes white.
+      // state/theme.ts does the rest.
+      try {
+        const theme = localStorage.getItem("snip-theme");
+        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme =
+          theme === "dark" || theme === "light" ? theme : dark ? "dark" : "light";
+      } catch {}
+    </script>
     <title>Snip — Link analytics & URL shortener</title>
     <meta
       name="description"

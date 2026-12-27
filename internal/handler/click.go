@@ -31,6 +31,11 @@ func describeClick(r *http.Request) model.Click {
 	ua := strings.ToLower(r.UserAgent())
 	has := func(s string) bool { return strings.Contains(ua, s) }
 	event.Automated = has("bot") || has("spider") || has("crawler") || has("preview") || has("facebookexternalhit") || has("curl/") || has("wget/") || has("go-http-client")
+	if event.AI = aiAgent(ua); event.AI != "" {
+		event.Automated = true
+	} else if !event.Automated {
+		event.AI = aiSite(event.Referrer, event.Source)
+	}
 	switch {
 	case has("ipad") || has("tablet") || has("android") && !has("mobile"):
 		event.Device = "Tablet"

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 )
@@ -15,6 +16,24 @@ func respond(w http.ResponseWriter, status int, data any) {
 
 func problem(w http.ResponseWriter, status int, message string) {
 	respond(w, status, map[string]string{"error": message})
+}
+
+// refusal is an error whose text is written for the person or program asking.
+type refusal struct {
+	status  int
+	message string
+}
+
+func (e refusal) Error() string { return e.message }
+
+// fail answers with a refusal as it is, and hides any other error.
+func fail(w http.ResponseWriter, err error) {
+	var no refusal
+	if errors.As(err, &no) {
+		problem(w, no.status, no.message)
+		return
+	}
+	serverError(w, err)
 }
 
 func serverError(w http.ResponseWriter, err error) {

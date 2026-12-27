@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
+	"shortener/internal/model"
 	"shortener/internal/repository"
 
 	"github.com/golang-jwt/jwt/v5"
-	"golang.org/x/crypto/bcrypt"
 )
 
 type credentials struct {
@@ -26,39 +26,59 @@ func readCredentials(w http.ResponseWriter, r *http.Request) (credentials, bool)
 	if !readBody(w, r, &c) {
 		return c, false
 	}
-	c.Email = strings.ToLower(strings.TrimSpace(c.Email))
-	addr, err := mail.ParseAddress(c.Email)
-	if err != nil || addr.Address != c.Email || len(c.Email) > 254 {
+	ok := c.check(w)
+	return c, ok
+}
+
+// check tidies the email, or answers 400 and returns false.
+func (c *credentials) check(w http.ResponseWriter) bool {
+	email, ok := cleanEmail(w, c.Email)
+	if !ok {
+		return false
+	}
+	c.Email = email
+	return validPassword(w, c.Password)
+}
+
+func cleanEmail(w http.ResponseWriter, email string) (string, bool) {
+	email = strings.ToLower(strings.TrimSpace(email))
+	addr, err := mail.ParseAddress(email)
+	if err != nil || addr.Address != email || len(email) > 254 {
 		problem(w, 400, "Enter a valid email address.")
-		return c, false
+		return "", false
 	}
-	if len(c.Password) < 8 || len(c.Password) > 72 {
+	return email, true
+}
+
+func validPassword(w http.ResponseWriter, password string) bool {
+	if len(password) < 8 || len(password) > 72 {
 		problem(w, 400, "Use a password between 8 and 72 bytes.")
-		return c, false
+		return false
 	}
-	return c, true
+	return true
 }
 
 func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
-	c, ok := readCredentials(w, r)
+	s, ok := readSignup(w, r)
 	if !ok {
 		return
 	}
-	hash, err := bcrypt.GenerateFromPassword([]byte(c.Password), bcrypt.DefaultCost)
-	if err != nil {
-		serverError(w, err)
+	address := h.byAddress(r)
+	if !h.allowed(w, address) {
 		return
 	}
-	id, err := h.repos.Users.Create(r.Context(), c.Email, string(hash))
+	user := model.User{Email: s.Email, FirstName: s.FirstName, LastName: s.LastName, Phone: s.Phone}
+	user, err := h.repos.Users.Create(r.Context(), user, hashPassword(s.Password))
 	if errors.Is(err, repository.ErrConflict) {
 		problem(w, 409, "Email already registered. Try signing in.")
 		return
 	}
 	if err != nil {
+		h.limits.undo(address)
 		serverError(w, err)
 		return
 	}
-	h.startSession(w, r, id, c.Email)
+	h.startSession(w, r, user)
 }
 
 func (h *Handler) login(w http.ResponseWriter, r *http.Request) {
@@ -66,16 +86,34 @@ func (h *Handler) login(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	id, hash, err := h.repos.Users.PasswordHash(r.Context(), c.Email)
+	address, account := h.byAddress(r), h.byAccount(r, c.Email)
+	if !h.allowed(w, address, account) {
+		return
+	}
+	user, hash, err := h.repos.Users.ForLogin(r.Context(), c.Email)
 	if err != nil && !errors.Is(err, repository.ErrNotFound) {
+		h.limits.undo(address, account)
 		serverError(w, err)
 		return
 	}
-	if err != nil || bcrypt.CompareHashAndPassword([]byte(hash), []byte(c.Password)) != nil {
+	known := err == nil
+	if !known {
+		hash = unknownHash
+	}
+	if !checkPassword(hash, c.Password) || !known {
 		problem(w, 401, "Incorrect email or password.")
 		return
 	}
-	h.startSession(w, r, id, c.Email)
+	h.limits.undo(address)
+	h.limits.clear(account)
+	// Only a login has the password, so this is where an old hash is replaced.
+	if isBcrypt(hash) {
+		if err := h.repos.Users.ReplaceHash(r.Context(), user.ID, hash, hashPassword(c.Password)); err != nil {
+			serverError(w, err)
+			return
+		}
+	}
+	h.startSession(w, r, user)
 }
 
 func randomString(size int) string {
@@ -89,13 +127,13 @@ func tokenHash(raw string) []byte {
 	return sum[:]
 }
 
-func (h *Handler) startSession(w http.ResponseWriter, r *http.Request, id int64, email string) {
+func (h *Handler) startSession(w http.ResponseWriter, r *http.Request, user model.User) {
 	raw := randomString(32)
-	if err := h.repos.Sessions.Create(r.Context(), tokenHash(raw), id); err != nil {
+	if err := h.repos.Sessions.Create(r.Context(), tokenHash(raw), user.ID); err != nil {
 		serverError(w, err)
 		return
 	}
-	h.sendTokens(w, id, email, raw)
+	h.sendTokens(w, user, raw)
 }
 
 // A single UPDATE replaces the old token. Two requests cannot reuse it.
@@ -106,7 +144,7 @@ func (h *Handler) refresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	raw := randomString(32)
-	id, email, err := h.repos.Sessions.Rotate(r.Context(), tokenHash(cookie.Value), tokenHash(raw))
+	user, err := h.repos.Sessions.Rotate(r.Context(), tokenHash(cookie.Value), tokenHash(raw))
 	if errors.Is(err, repository.ErrNotFound) {
 		problem(w, 401, "Please sign in again.")
 		return
@@ -115,7 +153,7 @@ func (h *Handler) refresh(w http.ResponseWriter, r *http.Request) {
 		serverError(w, err)
 		return
 	}
-	h.sendTokens(w, id, email, raw)
+	h.sendTokens(w, user, raw)
 }
 
 func (h *Handler) setCookie(w http.ResponseWriter, value string, age int) {
@@ -139,8 +177,8 @@ type claims struct {
 	jwt.RegisteredClaims
 }
 
-func (h *Handler) sendTokens(w http.ResponseWriter, id int64, email, raw string) {
-	data := claims{UserID: id}
+func (h *Handler) sendTokens(w http.ResponseWriter, user model.User, raw string) {
+	data := claims{UserID: user.ID}
 	data.ExpiresAt = jwt.NewNumericDate(time.Now().Add(15 * time.Minute))
 	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, data).SignedString(h.secret)
 	if err != nil {
@@ -148,7 +186,10 @@ func (h *Handler) sendTokens(w http.ResponseWriter, id int64, email, raw string)
 		return
 	}
 	h.setCookie(w, raw, 30*24*60*60)
-	respond(w, 200, map[string]string{"accessToken": token, "email": email})
+	respond(w, 200, struct {
+		AccessToken string `json:"accessToken"`
+		model.User
+	}{token, user})
 }
 
 func (h *Handler) userID(w http.ResponseWriter, r *http.Request) (int64, bool) {

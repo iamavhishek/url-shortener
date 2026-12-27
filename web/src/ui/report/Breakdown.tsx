@@ -1,108 +1,101 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { Monitor, Smartphone, Tablet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { BreakdownKey, Report } from "../../types.ts";
+import Button from "../kit/Button.tsx";
+import { flagFor } from "./flags.ts";
 import { number, percentage, titles, nameFor } from "./format.ts";
 
-const flags: Partial<Record<string, string>> = {
-  "United States": "🇺🇸",
-  "United Kingdom": "🇬🇧",
-  India: "🇮🇳",
-  Germany: "🇩🇪",
-  Canada: "🇨🇦",
-  Nepal: "🇳🇵",
-  Australia: "🇦🇺",
-  France: "🇫🇷",
+const devices: Partial<Record<string, LucideIcon>> = {
+  Mobile: Smartphone,
+  Desktop: Monitor,
+  Tablet,
 };
 
-const headings: Partial<Record<BreakdownKey, string>> = {
-  referrers: "Traffic sources",
-  countries: "Locations",
-  browsers: "Software",
+/** Said instead of an empty list, where an empty list is normal. */
+const nothing: Partial<Record<BreakdownKey, string>> = {
+  assistants: "No one has come from an AI chat in this period.",
+  aiBots:
+    "No visits from AI bots in this period. They are left out while bots are hidden.",
 };
 
 type BreakdownProps = {
   report: Report;
   options: BreakdownKey[];
-  icon: LucideIcon;
-  inspect?: (code: string) => void;
 };
 
-export default function Breakdown({
-  report,
-  options,
-  icon: Icon,
-  inspect,
-}: BreakdownProps) {
+export default function Breakdown({ report, options }: BreakdownProps) {
   const [key, setKey] = useState<BreakdownKey>(options[0]);
-  const items = report.breakdown[key] || [];
+  const [all, setAll] = useState(false);
+  const items = report.breakdown[key] ?? [];
   return (
-    <section className="sheet split">
+    <section className="sheet split" aria-label={titles[key]}>
       <div className="box-head">
-        <h2>
-          <Icon />
-          {headings[options[0]] || titles[key]}
-        </h2>
-        {options.length > 1 && (
-          <select
-            aria-label={titles[options[0]] + " breakdown"}
-            value={key}
-            onChange={(e) =>
-              setKey(options.find((o) => o === e.target.value) ?? key)
-            }
-          >
-            {options.map((o) => (
-              <option key={o} value={o}>
-                {titles[o]}
-              </option>
+        {options.length === 1 ? (
+          <h2>{titles[key]}</h2>
+        ) : (
+          <div className="tabs">
+            {options.map((option) => (
+              <button
+                key={option}
+                aria-pressed={option === key}
+                onClick={() => setKey(option)}
+              >
+                {titles[option]}
+              </button>
             ))}
-          </select>
+          </div>
         )}
+        <p>Clicks</p>
       </div>
-      {!items.length && <p className="blank">No clicks in this period</p>}
-      {items.map(({ name, count }) => {
-        const text = nameFor(key, name);
-        return (
-          <div key={name} className="rank-row">
-            <div className="rank-line">
-              {key === "countries" && flags[name] && (
+      {!items.length && nothing[key] && <p className="blank">{nothing[key]}</p>}
+      <div className="ranks">
+        {items.slice(0, all ? items.length : 5).map(({ name, count }) => {
+          const text = nameFor(key, name);
+          const Icon = key === "devices" ? devices[name] : undefined;
+          const flag = key === "countries" ? flagFor(name) : "";
+          return (
+            <div key={name} className="rank-row">
+              <span
+                className="rank-fill"
+                style={{ "--share": count / report.total } as CSSProperties}
+              />
+              {Icon && <Icon aria-hidden="true" />}
+              {flag && (
                 <span className="flag" aria-hidden="true">
-                  {flags[name]}
+                  {flag}
                 </span>
               )}
-              {key === "links" ? (
-                <button
-                  className="rank-name"
-                  onClick={() => inspect?.(name)}
-                >
-                  <span className="rank-text">{text}</span>
-                  <ArrowUpRight />
-                </button>
-              ) : (
-                <span className="rank-name" title={text}>
-                  {text}
-                </span>
-              )}
+              <span className="rank-name" title={text}>
+                {text}
+              </span>
               <b>{number(count)}</b>
               <small>{percentage(count, report.total)}</small>
             </div>
-            <div className="rank-track">
-              <div
-                className="rank-fill"
-                style={
-                  { "--share": (100 * count) / report.total + "%" } as CSSProperties
-                }
-              />
-            </div>
-          </div>
-        );
-      })}
-      {options.includes("countries") && (
+          );
+        })}
+      </div>
+      {items.length > 5 && (
+        <Button variant="ghost" className="more" onClick={() => setAll(!all)}>
+          {all ? "Show fewer" : `Show all ${items.length}`}
+        </Button>
+      )}
+      {key === "assistants" && items.length > 0 && (
+        <p className="footnote">
+          People who followed your links from an assistant’s answer.
+        </p>
+      )}
+      {key === "aiBots" && items.length > 0 && (
+        <p className="footnote">
+          The assistants’ own bots, reading your pages to answer or learn.
+        </p>
+      )}
+      {key === "countries" && (
         <p className="footnote">
           Approximate ·{" "}
-          <a href="https://db-ip.com" target="_blank" rel="noreferrer">
-            IP Geolocation by DB-IP
+          <a href="https://www.iplocate.io" target="_blank" rel="noreferrer">
+            IP address data by IPLocate.io
           </a>
         </p>
       )}

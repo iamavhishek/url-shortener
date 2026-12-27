@@ -22,21 +22,25 @@ func main() {
 	if len(secret) < 32 {
 		log.Fatal("Set JWT_SECRET to at least 32 random bytes in .env")
 	}
-	if err := db.Migrate(cfg.DatabaseURL); err != nil {
-		log.Fatal(err)
-	}
 	pool, err := db.Open(cfg.DatabaseURL)
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer pool.Close()
 	h := handler.New(repository.New(pool), []byte(secret), cfg.SecureCookies)
-	geo, err := maxminddb.Open("data/city.mmdb")
+	geo, err := maxminddb.Open("data/country.mmdb")
 	if err == nil {
 		defer geo.Close()
-		h.UseLocation(geo, cfg.TrustProxy)
-	} else if !os.IsNotExist(err) {
+	} else if os.IsNotExist(err) {
+		log.Println("Location lookup is off; run ./scripts/geo.sh to enable it")
+	} else {
 		log.Printf("Location lookup unavailable: %v", err)
+	}
+	// Login limits need the proxy setting even without location data.
+	h.UseLocation(geo, cfg.TrustProxy)
+	if cfg.Dev {
+		h.DisableLimits()
+		log.Println("ENV=dev: login and sign-up limits are off")
 	}
 	server := http.Server{
 		Addr:         "127.0.0.1:8080",

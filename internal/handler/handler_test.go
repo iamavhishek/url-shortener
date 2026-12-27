@@ -3,10 +3,15 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -52,7 +57,7 @@ func TestValidation(t *testing.T) {
 		t.Error("valid destination rejected")
 	}
 	request(t, a, "POST", "/api/links", `{"url":"https://example.org","alias":"../"}`, "", nil, 400)
-	request(t, a, "POST", "/api/register", `{"email":"bad"}`, "", nil, 400)
+	request(t, a, "POST", "/api/login", `{"email":"bad"}`, "", nil, 400)
 	request(t, a, "GET", "/api/links", "", "", nil, 401)
 	request(t, a, "DELETE", "/api/links/abc", "", "invalid", nil, 401)
 	request(t, a, "POST", "/api/refresh", "", "", nil, 401)
@@ -70,7 +75,7 @@ func access(t *testing.T, w *httptest.ResponseRecorder) string {
 func TestTokens(t *testing.T) {
 	a := &Handler{secret: []byte(randomString(32)), secure: true}
 	w := httptest.NewRecorder()
-	a.sendTokens(w, 42, "test@example.org", "sample")
+	a.sendTokens(w, model.User{ID: 42, Email: "test@example.org"}, "sample")
 	cookie := w.Result().Cookies()[0]
 	if !cookie.HttpOnly || !cookie.Secure || cookie.SameSite != http.SameSiteStrictMode {
 		t.Fatal("missing cookie protection")
@@ -92,13 +97,33 @@ type testEnv struct {
 	db *sql.DB
 }
 
+// runMigrator applies pending migrations with the standalone command.
+func runMigrator(dsn string) error {
+	_, file, _, _ := runtime.Caller(0)
+	cmd := exec.Command("go", "run", "./cmd/migrator")
+	cmd.Dir = filepath.Join(filepath.Dir(file), "..", "..")
+	cmd.Env = append(os.Environ(), "DATABASE_URL="+dsn)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("migrator: %w: %s", err, out)
+	}
+	return nil
+}
+
+var migrateOnce sync.Once
+var migrateErr error
+
+func applyMigrations(dsn string) error {
+	migrateOnce.Do(func() { migrateErr = runMigrator(dsn) })
+	return migrateErr
+}
+
 func testApp(t *testing.T) *testEnv {
 	t.Helper()
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("set TEST_DATABASE_URL to a dedicated test database")
 	}
-	if err := db.Migrate(dsn); err != nil {
+	if err := applyMigrations(dsn); err != nil {
 		t.Fatal(err)
 	}
 	pool, err := db.Open(dsn)
@@ -120,7 +145,7 @@ func TestMigration(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer a.db.Exec("DELETE FROM links WHERE code=$1", code)
-	if err := db.Migrate(os.Getenv("TEST_DATABASE_URL")); err != nil {
+	if err := runMigrator(os.Getenv("TEST_DATABASE_URL")); err != nil {
 		t.Fatal(err)
 	}
 	var destination string
@@ -142,10 +167,31 @@ func TestOwnership(t *testing.T) {
 	if result.Header().Get("Location") != "https://example.org/" {
 		t.Fatal("wrong redirect")
 	}
+	// Events 13 days ago belong in index 0; events 14 days ago fall outside the range.
+	today := time.Now().UTC().Truncate(24 * time.Hour)
+	for _, offset := range []int{-13, -14} {
+		_, err := a.db.Exec(`INSERT INTO click_events(code,clicked_at,referrer,source,campaign,device,browser,os,automated)
+ VALUES($1,$2,'','','','','','',false)`, code, today.AddDate(0, 0, offset).Add(time.Hour))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
 	list := request(t, a, "GET", "/api/links", "", token, nil, 200)
 	var items []model.Link
 	if err := json.Unmarshal(list.Body.Bytes(), &items); err != nil || len(items) != 1 || items[0].Clicks != 1 {
 		t.Fatal("expected one link with one click")
+	}
+	daily := items[0].Daily
+	if len(daily) != 14 {
+		t.Fatalf("expected 14 daily entries, got %d", len(daily))
+	}
+	if daily[0] != 1 || daily[13] != 1 {
+		t.Fatalf("expected clicks 13 days ago and today, got %v", daily)
+	}
+	for i := 1; i < 13; i++ {
+		if daily[i] != 0 {
+			t.Fatalf("expected no clicks on day %d, got %v", i, daily)
+		}
 	}
 	otherList := request(t, a, "GET", "/api/links", "", access(t, other), nil, 200)
 	if strings.TrimSpace(otherList.Body.String()) != "[]" {
@@ -158,7 +204,7 @@ func TestOwnership(t *testing.T) {
 func registerTestUser(t *testing.T, a *testEnv) (string, *httptest.ResponseRecorder) {
 	t.Helper()
 	email := "test" + randomString(8) + "@example.org"
-	body := `{"email":"` + email + `","password":"test-password"}`
+	body := `{"firstName":"Test","lastName":"Person","email":"` + email + `","password":"test-password"}`
 	w := request(t, a, "POST", "/api/register", body, "", nil, 200)
 	t.Cleanup(func() { a.db.Exec("DELETE FROM users WHERE email=lower($1)", email) })
 	return body, w
@@ -168,15 +214,14 @@ func TestCredentials(t *testing.T) {
 	a := testApp(t)
 	body, _ := registerTestUser(t, a)
 	request(t, a, "POST", "/api/register", body, "", nil, 409)
-	request(t, a, "POST", "/api/register", `{"email":"invalid","password":"test-password"}`, "", nil, 400)
 	request(t, a, "POST", "/api/login", strings.Replace(body, "test-password", "wrong-password", 1), "", nil, 401)
 	request(t, a, "POST", "/api/login", body, "", nil, 200)
 	var c credentials
 	json.Unmarshal([]byte(body), &c)
 	var hash string
 	err := a.db.QueryRow("SELECT password_hash FROM users WHERE email=lower($1)", c.Email).Scan(&hash)
-	if err != nil || !strings.HasPrefix(hash, "$2") {
-		t.Fatal("expected bcrypt hash", err)
+	if err != nil || !strings.HasPrefix(hash, "$argon2id$") {
+		t.Fatal("expected Argon2id hash", err)
 	}
 }
 func TestSession(t *testing.T) {

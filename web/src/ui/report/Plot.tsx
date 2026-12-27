@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { number, date, day } from "./format.ts";
+import { curve } from "./curve.ts";
 import type { Report } from "../../types.ts";
 
 type PlotProps = {
   report: Report;
-  average?: boolean;
 };
 
-export default function Plot({ report, average = false }: PlotProps) {
+export default function Plot({ report }: PlotProps) {
   const { daily, start, total } = report;
   const [point, setPoint] = useState<number | null>(null);
   const last = daily.length - 1;
@@ -16,10 +16,7 @@ export default function Plot({ report, average = false }: PlotProps) {
   const max = Math.max(4, Math.ceil(peak / (4 * step)) * 4 * step);
   const x = (i: number) => (i / last) * 100;
   const y = (n: number) => 100 - (100 * n) / max;
-  const path = daily
-    .map((n, i) => (i ? "L" : "M") + x(i) + " " + y(n))
-    .join(" ");
-  const mean = total / daily.length;
+  const path = curve(daily.map((n, i) => [x(i), y(n)]));
   return (
     <div className="plot" onMouseLeave={() => setPoint(null)}>
       {[0, 1, 2, 3, 4].map((i) => (
@@ -33,16 +30,6 @@ export default function Plot({ report, average = false }: PlotProps) {
         aria-hidden="true"
       >
         <path className="trend-area" d={path + " L100 100 L0 100Z"} />
-        {average && total > 0 && (
-          <line
-            className="trend-avg"
-            x1="0"
-            x2="100"
-            y1={y(mean)}
-            y2={y(mean)}
-            vectorEffect="non-scaling-stroke"
-          />
-        )}
         <path
           className="trend-line"
           d={path}

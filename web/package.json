@@ -10,8 +10,9 @@
     "build": "tsc && vite build"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.2.0",
+    "@fontsource-variable/onest": "^6.0.0",
     "lucide-react": "latest",
+    "qrcode.react": "4.2.0",
     "react": "latest",
     "react-dom": "latest",
     "zustand": "^5.0.0"
@@ -25,6 +26,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.0.0",
     "babel-plugin-react-compiler": "latest",
+    "jsqr": "1.4.0",
     "playwright": "^1.66.1",
     "tailwindcss": "^4.2.0",
     "typescript": "^7.1.2",

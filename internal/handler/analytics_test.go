@@ -15,14 +15,18 @@ func TestAnalytics(t *testing.T) {
 	_, other := registerTestUser(t, a)
 	otherToken := access(t, other)
 	const path = "/api/analytics?days=7"
-	read := func(auth, extra string) model.Analytics {
+	fetch := func(auth, address string) model.Analytics {
 		t.Helper()
-		res := request(t, a, "GET", path+extra, "", auth, nil, 200)
+		res := request(t, a, "GET", address, "", auth, nil, 200)
 		var data model.Analytics
 		if err := json.Unmarshal(res.Body.Bytes(), &data); err != nil {
 			t.Fatal(err)
 		}
 		return data
+	}
+	read := func(auth, extra string) model.Analytics {
+		t.Helper()
+		return fetch(auth, path+extra)
 	}
 	request(t, a, "GET", path, "", "", nil, 401)
 	request(t, a, "GET", "/api/analytics?days=45", "", token, nil, 400)
@@ -44,6 +48,18 @@ func TestAnalytics(t *testing.T) {
 	}
 	if one.Total != 1 || len(one.Recent) != 1 || one.Recent[0].Source != "launch" || one.Breakdown["sources"][0].Name != "launch" {
 		t.Fatalf("%+v", one)
+	}
+	// All time starts on the day of the first click, or a week ago for newer links.
+	ever := fetch(token, "/api/analytics?days=all")
+	if ever.Total != 4 || ever.Previous != 0 || len(ever.Daily) != 9 || ever.Daily[0] != 1 || ever.Daily[8] != 3 {
+		t.Fatalf("%+v", ever)
+	}
+	young := fetch(token, "/api/analytics?days=all&code="+second)
+	if young.Total != 1 || len(young.Daily) != 7 || young.Daily[6] != 1 {
+		t.Fatalf("%+v", young)
+	}
+	if none := fetch(otherToken, "/api/analytics?days=all"); none.Total != 0 || len(none.Daily) != 7 {
+		t.Fatalf("%+v", none)
 	}
 	empty := read(otherToken, "")
 	if empty.Total != 0 || empty.Previous != 0 || len(empty.Recent) != 0 {

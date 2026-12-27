@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import Button from "./kit/Button.tsx";
+import TextField from "./kit/TextField.tsx";
 
 type CampaignProps = {
   code: string;
@@ -26,41 +28,35 @@ export default function Campaign({ code }: CampaignProps) {
         Give each channel a different tag to see what brought people to this
         link. Anyone with the URL can see these tags.
       </p>
-      <label className="form-label">
-        Source
-        <input
-          className="field"
-          maxLength={80}
-          placeholder="newsletter"
-          value={source}
-          onChange={(e) => {
-            setSource(e.target.value);
-            setStatus("");
-          }}
-        />
-      </label>
-      <label className="form-label">
-        Campaign
-        <input
-          className="field"
-          maxLength={80}
-          placeholder="summer-launch"
-          value={campaign}
-          onChange={(e) => {
-            setCampaign(e.target.value);
-            setStatus("");
-          }}
-        />
-      </label>
+      <TextField
+        label="Source"
+        maxLength={80}
+        placeholder="newsletter"
+        value={source}
+        onChange={(e) => {
+          setSource(e.target.value);
+          setStatus("");
+        }}
+      />
+      <TextField
+        label="Campaign"
+        maxLength={80}
+        placeholder="summer-launch"
+        value={campaign}
+        onChange={(e) => {
+          setCampaign(e.target.value);
+          setStatus("");
+        }}
+      />
       <output className="tagged">{url.href}</output>
-      <button
-        className="primary"
+      <Button
+        variant="primary"
+        icon={status === "Copied" ? Check : Copy}
         disabled={!source.trim() && !campaign.trim()}
         onClick={copy}
       >
-        {status === "Copied" ? <Check /> : <Copy />}
         {status || "Copy tagged link"}
-      </button>
+      </Button>
     </div>
   );
 }

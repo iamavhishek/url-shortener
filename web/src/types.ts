@@ -3,6 +3,7 @@ export type Link = {
   url: string;
   clicks: number;
   created: string;
+  daily: number[];
 };
 
 export type SampleLink = {
@@ -11,19 +12,78 @@ export type SampleLink = {
   title: string;
   clicks: number;
   sample: true;
+  daily: number[];
 };
 
-export type Session = {
-  accessToken: string;
-  email: string;
+export type VisitRecord = {
+  at: number;
+  baseline: Record<string, number>;
+  baselineAt: number;
+  latest: Record<string, number>;
 };
+
+export type News = {
+  since: number;
+  clicks: number;
+  top: { code: string; clicks: number } | null;
+};
+
+export type Tip =
+  | { kind: "weekday"; day: number; share: number }
+  | { kind: "source"; name: string; share: number }
+  | { kind: "device"; name: string; share: number }
+  | { kind: "quiet"; codes: string[] };
+
+export type Account = {
+  id: number;
+  email: string;
+  /** Empty for accounts made before sign-up asked for a name. */
+  firstName: string;
+  lastName: string;
+  phone: string;
+  apiEnabled: boolean;
+  mcpEnabled: boolean;
+};
+
+export type Session = Account & { accessToken: string };
+
+export type Profile = Pick<
+  Account,
+  "email" | "firstName" | "lastName" | "phone"
+>;
+
+export type Theme = "system" | "light" | "dark";
 
 export type Credentials = {
   email: string;
   password: string;
 };
 
+export type SignUp = Credentials & {
+  firstName: string;
+  lastName: string;
+  phone: string;
+};
+
 export type AuthMode = "login" | "register";
+
+/** What a key may do. Only full can delete. */
+export type Access = "read" | "create" | "read_create" | "full";
+
+/** Where a key works: the API, or AI assistants through MCP. */
+export type KeyKind = "api" | "mcp";
+
+export type ApiKey = {
+  id: number;
+  kind: KeyKind;
+  name: string;
+  prefix: string;
+  access: Access;
+  created: string;
+  lastUsed: string | null;
+};
+
+export type NewApiKey = ApiKey & { key: string };
 
 export type NewLink = {
   url: string;
@@ -46,7 +106,9 @@ export type BreakdownKey =
   | "countries"
   | "regions"
   | "cities"
-  | "traffic";
+  | "traffic"
+  | "assistants"
+  | "aiBots";
 
 export type Visit = {
   code: string;
@@ -61,6 +123,8 @@ export type Visit = {
   region: string;
   city: string;
   automated: boolean;
+  /** The AI assistant whose bot this is, or whose chat a person came from. */
+  ai: string;
 };
 
 export type Report = {
@@ -73,7 +137,7 @@ export type Report = {
   recent: Visit[];
 };
 
-export type Days = 7 | 30 | 90;
+export type Days = 7 | 30 | 90 | "all";
 
 export type ReportQuery = {
   code: string;

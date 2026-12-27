@@ -1,4 +1,4 @@
-import type { Count, Report, SampleLink, Visit } from "../types.ts";
+import type { Count, Days, Report, SampleLink, Visit } from "../types.ts";
 
 // Read-only sample data. No sample link points to a real redirect.
 const dayMs = 86400000;
@@ -30,6 +30,7 @@ export const demoLinks: SampleLink[] = projects.map(
     url,
     title,
     clicks: total(history.map((day) => day[j])),
+    daily: history.slice(-14).map((day) => day[j]),
     sample: true,
   }),
 );
@@ -60,6 +61,13 @@ const places: [string, string, string][] = [
   ["Canada", "Ontario", "Toronto"],
 ];
 
+// Shown both as sites and as assistants, so the two lists agree.
+const chats: Record<string, string> = {
+  "chatgpt.com": "ChatGPT",
+  "perplexity.ai": "Perplexity",
+  "claude.ai": "Claude",
+};
+
 type SampleBreakdown = {
   links: Count[];
   devices: Count[];
@@ -69,6 +77,8 @@ type SampleBreakdown = {
   browsers: Count[];
   systems: Count[];
   traffic: Count[];
+  assistants?: Count[];
+  aiBots?: Count[];
   countries?: Count[];
   regions?: Count[];
   cities?: Count[];
@@ -76,9 +86,10 @@ type SampleBreakdown = {
 
 export function sampleReport(
   code: string,
-  days: number,
+  range: Days,
   exclude: boolean,
 ): Report {
+  const days = range === "all" ? history.length : range;
   const index = demoLinks.findIndex((link) => link.code === code);
   const period = history
     .slice(-days * 2)
@@ -118,8 +129,16 @@ export function sampleReport(
       8,
     ]),
     referrers: split(
-      ["instagram.com", "google.com", "", "linkedin.com", "youtube.com"],
-      (shift) => [36 - shift, 25 + shift, 19, 12, 8],
+      [
+        "instagram.com",
+        "google.com",
+        "",
+        "linkedin.com",
+        "chatgpt.com",
+        "perplexity.ai",
+        "claude.ai",
+      ],
+      (shift) => [34 - shift, 25 + shift, 19, 10, 7, 3, 2],
     ),
     sources: split(["instagram", "newsletter", "search", "partner", ""], () => [
       32, 28, 21, 13, 6,
@@ -143,6 +162,16 @@ export function sampleReport(
     ],
   };
   b.traffic.push({ name: "Other traffic", count: count - b.traffic[0].count });
+  b.assistants = b.referrers.flatMap(({ name, count: n }) =>
+    chats[name] ? [{ name: chats[name], count: n }] : [],
+  );
+  b.aiBots = exclude
+    ? []
+    : distribute(
+        Math.round(b.traffic[0].count * 0.4),
+        ["ChatGPT", "Claude", "Perplexity"],
+        [5, 3, 2],
+      );
   const placeKeys: ("countries" | "regions" | "cities")[] = [
     "countries",
     "regions",
@@ -157,6 +186,8 @@ export function sampleReport(
     const [country, region, city] = places[(i * 7) % 5];
     const device = ["Mobile", "Desktop", "Mobile", "Tablet", "Desktop"][i % 5];
     const link = links[i % links.length].name;
+    const automated = !exclude && i === 16;
+    const referrer = automated ? "" : b.referrers[i % 5].name;
     return {
       time: new Date(Date.now() - (i * i * 7 + 2) * 1000).toISOString(),
       code: link,
@@ -168,19 +199,20 @@ export function sampleReport(
             ? "iOS"
             : "Android",
       browser: device === "Tablet" ? "Safari" : "Chrome",
-      referrer: b.referrers[i % 5].name,
+      referrer,
       source: b.sources[i % 5].name,
       campaign: link,
       country,
       region,
       city,
-      automated: !exclude && i === 16,
+      automated,
+      ai: automated ? "ChatGPT" : (chats[referrer] ?? ""),
     };
   });
   return {
     sample: true,
     total: count,
-    previous: total(values.slice(0, days).map(total)),
+    previous: total(values.slice(0, -days).map(total)),
     daily,
     start: new Date(today - (days - 1) * dayMs).toISOString(),
     breakdown: b,

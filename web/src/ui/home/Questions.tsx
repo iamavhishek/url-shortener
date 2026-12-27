@@ -29,7 +29,7 @@ const questions: [string, string][] = [
 
 export default function Questions() {
   return (
-    <div className="home-wrap home-section home-answers">
+    <div className="home-answers">
       <section id="privacy">
         <h2>What a click records</h2>
         <dl className="privacy">
@@ -41,7 +41,7 @@ export default function Questions() {
             <dt>Links saved to an account</dt>
             <dd>
               The time, referring site, campaign tags, device type, browser,
-              operating system and approximate location.
+              operating system and country.
             </dd>
           </div>
           <div>

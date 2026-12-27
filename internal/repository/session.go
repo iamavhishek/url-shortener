@@ -3,7 +3,8 @@ package repository
 import (
 	"context"
 	"database/sql"
-	"errors"
+
+	"shortener/internal/model"
 )
 
 // SessionRepository reads and writes the sessions table.
@@ -20,20 +21,11 @@ func (r *SessionRepository) Create(ctx context.Context, tokenHash []byte, userID
 
 // Rotate replaces the old token hash with a new one and returns the session owner.
 // A single UPDATE makes each token usable once. It returns ErrNotFound when the old token is unknown or expired.
-func (r *SessionRepository) Rotate(ctx context.Context, oldHash, newHash []byte) (int64, string, error) {
-	var id int64
-	var email string
-	err := r.db.QueryRowContext(ctx, `UPDATE sessions AS s
+func (r *SessionRepository) Rotate(ctx context.Context, oldHash, newHash []byte) (model.User, error) {
+	return scanUser(r.db.QueryRowContext(ctx, `UPDATE sessions AS s
  SET token_hash=$1,expires_at=now()+interval '30 days'
  FROM users AS u WHERE s.user_id=u.id AND s.token_hash=$2 AND s.expires_at>now()
- RETURNING u.id,u.email`, newHash, oldHash).Scan(&id, &email)
-	if errors.Is(err, sql.ErrNoRows) {
-		return 0, "", ErrNotFound
-	}
-	if err != nil {
-		return 0, "", err
-	}
-	return id, email, nil
+ RETURNING u.id,u.email,u.first_name,u.last_name,u.phone,u.api_enabled,u.mcp_enabled`, newHash, oldHash))
 }
 
 // Delete removes the session for the token hash. Unknown tokens are ignored.

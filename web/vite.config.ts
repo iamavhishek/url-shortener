@@ -10,6 +10,6 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
-    proxy: { "/api/": "http://127.0.0.1:8080", "/s/": "http://127.0.0.1:8080" },
+    proxy: { "/api/": "http://127.0.0.1:8080", "/s/": "http://127.0.0.1:8080", "/mcp": "http://127.0.0.1:8080" },
   },
 });

@@ -38,9 +38,11 @@ export default function ExampleReport() {
           </div>
         ))}
       </dl>
-      <h3>Clicks per day</h3>
-      <div className="example-plot">
-        <Plot report={report} />
+      <div className="example-chart">
+        <h3>Clicks per day</h3>
+        <div className="example-plot">
+          <Plot report={report} />
+        </div>
       </div>
       <div className="example-shares">
         <Shares report={report} metric="referrers" />

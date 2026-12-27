@@ -1,4 +1,4 @@
-// Package db opens PostgreSQL connections and applies schema migrations.
+// Package db opens PostgreSQL connection pools.
 package db
 
 import (

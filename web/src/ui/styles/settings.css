@@ -1,0 +1,164 @@
+/* Settings: what it is on the left, the controls on the right. */
+.workspace .sheet.setting {
+  display: grid;
+  grid-template-columns: 304px minmax(0, 1fr);
+  gap: 20px 0;
+  padding: 28px var(--gutter);
+}
+.workspace .setting + .setting {
+  border-top: 1px solid var(--line);
+}
+.setting-about {
+  padding-right: 48px;
+}
+.setting-about p {
+  margin-top: 4px;
+  color: var(--text-2);
+}
+.setting-body {
+  max-width: 480px;
+}
+.setting-form {
+  display: grid;
+  gap: 16px;
+}
+.setting-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.setting-form [role="alert"] {
+  margin: 0;
+}
+.setting-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.setting-save span {
+  color: var(--positive);
+  font-size: 13px;
+}
+.setting-rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 0;
+}
+.setting-rows li:first-child {
+  padding-top: 0;
+}
+.setting-rows li + li {
+  border-top: 1px solid var(--line);
+}
+.setting-rows b {
+  font-weight: 500;
+}
+.setting-rows p {
+  color: var(--text-2);
+}
+/* On and Off are not the same width; keep the switches in line. */
+.setting-rows .switch {
+  min-width: 62px;
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.themes label {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  color: var(--text-2);
+  font-weight: 500;
+  cursor: pointer;
+}
+.themes label:has(:checked) {
+  color: var(--text);
+}
+.themes input {
+  position: absolute;
+  opacity: 0;
+}
+/* A tiny Snip page: the frame, and a sheet with a line of red data. */
+.theme-art {
+  position: relative;
+  display: block;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #ecedf0;
+  box-shadow: 0 0 0 1px var(--line-2);
+}
+.theme-art i {
+  position: absolute;
+  inset: 10px 0 0 26%;
+  border-radius: 6px 0 0;
+  background: #fff;
+}
+.theme-art i::before,
+.theme-art i::after {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 38%;
+  height: 6px;
+  border-radius: 3px;
+  background: #15161a;
+  content: "";
+}
+.theme-art i::after {
+  top: 32px;
+  width: 64%;
+  background: #e5482d;
+}
+.theme-art.dark {
+  background: #0c0d0f;
+}
+.theme-art.dark i,
+.theme-art.system i:last-child {
+  background: #232529;
+}
+.theme-art.dark i::before,
+.theme-art.system i:last-child::before {
+  background: #f1f2f4;
+}
+/* System shows both, cut down the middle. */
+.theme-art.system {
+  background: linear-gradient(100deg, #ecedf0 58%, #0c0d0f 58.3%);
+}
+.theme-art.system i:last-child {
+  clip-path: polygon(48% 0, 100% 0, 100% 100%, 38% 100%);
+}
+.themes :checked + .theme-art {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.themes :focus-visible + .theme-art {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (max-width: 1000px) {
+  .workspace .sheet.setting {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 24px;
+  }
+  .setting-about {
+    padding-right: 0;
+  }
+}
+@media (max-width: 740px) {
+  .setting-body {
+    max-width: none;
+  }
+  .setting-save .button {
+    width: 100%;
+  }
+}

@@ -1,7 +1,7 @@
-import { useStore } from "./store.ts";
+import { signedOut, useStore } from "./store.ts";
 import { refreshSession, signIn, signOut } from "../repo/authRepo.ts";
 import { ApiError } from "../repo/http.ts";
-import type { AuthMode, Credentials } from "../types.ts";
+import type { Credentials, SignUp } from "../types.ts";
 
 // A login or logout invalidates requests started by the previous session.
 let sessionId = 0;
@@ -25,7 +25,7 @@ export function refresh(): Promise<void> {
         error.status === 401
       ) {
         sessionId++;
-        useStore.setState({ accessToken: null, email: null, links: [] });
+        useStore.setState(signedOut);
       }
       throw error;
     })
@@ -56,18 +56,22 @@ export async function withSession<T>(
   }
 }
 
-export async function authenticate(
-  mode: AuthMode,
-  credentials: Credentials,
-): Promise<void> {
-  const session = await signIn(mode, credentials);
+export async function authenticate(form: Credentials | SignUp): Promise<void> {
+  const session = await signIn(form);
   sessionId++;
-  useStore.setState({ ...session, links: [] });
+  // Not ready until the links are in, or the account would look empty.
+  useStore.setState({
+    ...session,
+    links: [],
+    keys: null,
+    news: null,
+    ready: false,
+  });
 }
 export async function logout(): Promise<void> {
   // Let an in-flight cookie rotation finish before revoking the cookie.
   if (refreshing) await refreshing.catch(() => {});
   await signOut();
   sessionId++;
-  useStore.setState({ accessToken: null, email: null, links: [] });
+  useStore.setState(signedOut);
 }

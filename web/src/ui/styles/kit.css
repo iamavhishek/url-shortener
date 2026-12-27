@@ -1,0 +1,311 @@
+/* The controls every page shares. Pages place them; how they look lives here. */
+
+/* Buttons */
+.button,
+.icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--control-h);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.button {
+  padding: 0 13px;
+  text-decoration: none;
+}
+.button.lg {
+  height: 42px;
+  padding: 0 17px;
+  font-size: 14px;
+}
+.button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.button.primary:hover {
+  background: var(--accent-hover);
+}
+.button.secondary,
+.icon-button.bordered {
+  border-color: var(--line-2);
+  background: var(--surface);
+}
+.button.secondary:hover,
+.icon-button.bordered:hover {
+  background: var(--hover);
+}
+.button.danger {
+  background: var(--danger);
+  color: #fff;
+}
+.button.danger:hover {
+  background: var(--danger-hover);
+}
+.button.ghost {
+  padding: 0 10px;
+  color: var(--text-2);
+}
+.icon-button {
+  width: var(--control-h);
+  color: var(--text-2);
+}
+.icon-button svg {
+  width: 16px;
+  height: 16px;
+}
+.button.ghost:hover,
+.icon-button:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+.button.link {
+  height: auto;
+  padding: 0;
+}
+.button.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Text fields */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 400;
+}
+.field.lg {
+  height: 42px;
+}
+.field:focus-within {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+.field > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-2);
+}
+.field > span {
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+.field input::placeholder {
+  color: var(--hint);
+}
+/* The button at the end: an icon, or a word such as Show */
+.field button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  padding: 0 6px;
+  border-radius: 5px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.field button:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+.labelled {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.labelled label {
+  width: fit-content;
+  font-weight: 500;
+}
+.labelled small {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+/* Dropdown */
+.select {
+  flex: none;
+  min-width: 142px;
+  max-width: 260px;
+  height: var(--control-h);
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-control);
+  appearance: none;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23818590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.select:hover {
+  background-color: var(--hover);
+}
+
+/* A few choices side by side */
+.segments {
+  display: inline-flex;
+  max-width: 100%;
+  height: var(--control-h);
+  overflow-x: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-control);
+}
+.segments button {
+  flex: none;
+  padding: 0 11px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+.segments button + button {
+  border-left: 1px solid var(--line-2);
+}
+.segments button:hover {
+  color: var(--text);
+}
+.segments button[aria-pressed="true"] {
+  background: var(--fill);
+  color: var(--text);
+  font-weight: 500;
+}
+.segments button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Options with a line of explanation */
+.choices {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+}
+.choices legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 500;
+}
+.choices label {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 1px 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  cursor: pointer;
+}
+.choices label + label {
+  margin-top: -1px;
+}
+.choices label:first-of-type {
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+}
+.choices label:last-of-type {
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+}
+.choices label:hover {
+  background: var(--hover);
+}
+.choices label:has(:checked) {
+  z-index: 1;
+  border-color: var(--accent);
+}
+.choices label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.choices input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  outline: 0;
+  accent-color: var(--accent);
+}
+.choices b {
+  font-weight: 500;
+}
+.choices span {
+  grid-column: 2;
+  color: var(--text-2);
+}
+
+/* On and off */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-h);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.switch input {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 18px;
+  margin: 0;
+  border-radius: 9px;
+  appearance: none;
+  background: var(--mute);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.switch input::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--on-accent);
+  content: "";
+  transition: transform 0.15s;
+}
+.switch input:disabled {
+  opacity: 0.6;
+}
+.switch input:checked {
+  background: var(--accent);
+}
+.switch input:checked::after {
+  transform: translateX(12px);
+}
+
+/* Phones zoom into smaller text when a field is tapped. */
+@media (max-width: 740px) {
+  .field {
+    font-size: 16px;
+  }
+}

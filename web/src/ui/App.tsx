@@ -1,27 +1,20 @@
-import { useEffect, useRef, useState } from "react";
-import type { MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "../state/store.ts";
-import { restore } from "../state/startup.ts";
-import { loadLinks } from "../state/links.ts";
+import { enter, restore } from "../state/startup.ts";
 import { logout } from "../state/session.ts";
+import { navigate, useAuthRoute, useRoute } from "../state/route.ts";
 import { errorMessage } from "../state/errors.ts";
-import type { AuthMode } from "../types.ts";
-import AuthDialog from "./AuthDialog.tsx";
+import AuthPage from "./AuthPage.tsx";
 import Dashboard from "./Dashboard.tsx";
 import Home from "./home/Home.tsx";
+import { Boot } from "./Skeleton.tsx";
 
 export default function App() {
-  const { email, ready } = useStore();
-  const [mode, setMode] = useState<AuthMode | "">("");
-  const opener = useRef<HTMLButtonElement | null>(null);
-  function openAuth(event: MouseEvent<HTMLButtonElement>, nextMode: AuthMode) {
-    opener.current = event.currentTarget;
-    setMode(nextMode);
-  }
-  function closeAuth() {
-    setMode("");
-    requestAnimationFrame(() => opener.current?.focus());
-  }
+  const { id, email, ready } = useStore();
+  const auth = useAuthRoute();
+  // The dashboard needs an account. Its address stays, so logging in, also
+  // after a session expired, continues on the same page.
+  const blocked = !!useRoute();
   const [error, setError] = useState("");
   async function run(action: () => Promise<void>) {
     setError("");
@@ -31,34 +24,24 @@ export default function App() {
       setError(errorMessage(e));
     }
   }
+  async function leave() {
+    await logout();
+    navigate("/", true);
+  }
   useEffect(() => {
     run(restore);
   }, []);
-  if (!ready)
+  if (!ready) return <Boot signedIn={!!email} />;
+  if (email)
+    return <Dashboard key={id} error={error} run={run} logout={leave} />;
+  if (auth || blocked)
     return (
-      <div className="boot" role="status">
-        Loading Snip…
-      </div>
+      <AuthPage
+        mode={auth ?? "login"}
+        blocked={blocked}
+        notice={error}
+        onSuccess={() => run(enter)}
+      />
     );
-  return (
-    <>
-      {email ? (
-        <Dashboard key={email} error={error} run={run} logout={logout} />
-      ) : (
-        <Home error={error} openAuth={openAuth} />
-      )}
-      {mode && (
-        <AuthDialog
-          key={mode}
-          mode={mode}
-          change={setMode}
-          close={closeAuth}
-          onSuccess={() => {
-            setMode("");
-            run(loadLinks);
-          }}
-        />
-      )}
-    </>
-  );
+  return <Home error={error} />;
 }

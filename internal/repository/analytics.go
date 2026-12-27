@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"time"
 
 	"shortener/internal/model"
@@ -27,9 +28,11 @@ WITH events AS (
    ('links',code), ('referrers',referrer), ('sources',source), ('campaigns',campaign),
    ('devices',device), ('browsers',browser), ('systems',os),
    ('countries',country), ('regions',region), ('cities',city),
-   ('traffic', CASE WHEN automated THEN 'Likely bot' ELSE 'Other traffic' END)
+   ('traffic', CASE WHEN automated THEN 'Likely bot' ELSE 'Other traffic' END),
+   ('assistants', CASE WHEN ai<>'' AND NOT automated THEN ai END),
+   ('aiBots', CASE WHEN ai<>'' AND automated THEN ai END)
  ) AS dimensions(metric,label)
- WHERE clicked_at >= $6
+ WHERE clicked_at >= $6 AND label IS NOT NULL
  GROUP BY metric,label
  UNION ALL
  SELECT 'previous','',count(*) FROM events WHERE clicked_at < $6
@@ -39,9 +42,33 @@ WITH events AS (
 )
 SELECT metric,label,n FROM ranked WHERE metric='day' OR rank<=10 ORDER BY metric,rank`
 
+// AllTime asks for a report from the first recorded click until today.
+const AllTime = 0
+
+// firstDays counts the UTC days since the first recorded click, including today.
+// It returns at least a week, so a new link still gets a readable chart.
+func (r *LinkRepository) firstDays(ctx context.Context, userID int64, code string, today time.Time) (int, error) {
+	var first sql.NullTime
+	err := r.db.QueryRowContext(ctx, `SELECT min(e.clicked_at)
+ FROM click_events e JOIN links l ON l.code=e.code
+ WHERE l.user_id=$1 AND ($2='' OR e.code=$2)`, userID, code).Scan(&first)
+	if err != nil || !first.Valid {
+		return 7, err
+	}
+	days := int(today.Sub(first.Time.UTC().Truncate(24*time.Hour))/(24*time.Hour)) + 1
+	return max(days, 7), nil
+}
+
 func (r *LinkRepository) Analytics(ctx context.Context, userID int64, code string, days int, excludeBots bool) (model.Analytics, error) {
 	now := time.Now().UTC()
-	start := now.Truncate(24*time.Hour).AddDate(0, 0, 1-days)
+	today := now.Truncate(24 * time.Hour)
+	if days == AllTime {
+		var err error
+		if days, err = r.firstDays(ctx, userID, code, today); err != nil {
+			return model.Analytics{}, err
+		}
+	}
+	start := today.AddDate(0, 0, 1-days)
 	report := model.Analytics{
 		Start: start, Daily: make([]int64, days),
 		Breakdown: make(map[string][]model.Count), Recent: []model.Visit{},
@@ -87,7 +114,7 @@ func (r *LinkRepository) Analytics(ctx context.Context, userID int64, code strin
 	}
 
 	recent, err := r.db.QueryContext(ctx, `
- SELECT e.code,clicked_at,referrer,source,campaign,device,browser,os,automated,country,region,city
+ SELECT e.code,clicked_at,referrer,source,campaign,device,browser,os,automated,country,region,city,ai
  `+eventFilter+` ORDER BY clicked_at DESC,e.id DESC LIMIT 25`, userID, code, start, now, excludeBots)
 	if err != nil {
 		return report, err
@@ -95,7 +122,7 @@ func (r *LinkRepository) Analytics(ctx context.Context, userID int64, code strin
 	defer recent.Close()
 	for recent.Next() {
 		var v model.Visit
-		if err := recent.Scan(&v.Code, &v.Time, &v.Referrer, &v.Source, &v.Campaign, &v.Device, &v.Browser, &v.OS, &v.Automated, &v.Country, &v.Region, &v.City); err != nil {
+		if err := recent.Scan(&v.Code, &v.Time, &v.Referrer, &v.Source, &v.Campaign, &v.Device, &v.Browser, &v.OS, &v.Automated, &v.Country, &v.Region, &v.City, &v.AI); err != nil {
 			return report, err
 		}
 		v.Time = v.Time.UTC()

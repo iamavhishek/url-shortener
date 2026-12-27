@@ -3,11 +3,11 @@ import {
   Bot,
   CalendarRange,
   ChartNoAxesColumn,
-  Copy,
   Download,
   Infinity as Forever,
   Link2,
   PenLine,
+  QrCode,
   Search,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -20,7 +20,7 @@ type Feature = [LucideIcon, string, string];
 const everyone: Feature[] = [
   [Link2, "Shorten any web address", "Your short link works right away."],
   [PenLine, "Custom alias", "Pick a name people can read, or get a short code."],
-  [Copy, "Copy with one click", "Every link you make is listed under the form."],
+  [QrCode, "QR codes", "Show or download one for every link you make."],
   [Forever, "Links that don’t expire", "They keep working after you close the page."],
 ];
 
@@ -32,7 +32,7 @@ const more: Feature[] = [
   ],
   [
     CalendarRange,
-    "7, 30 or 90 days",
+    "7, 30, 90 days or all time",
     "Pick a period and compare it with the one before.",
   ],
   [Bot, "Bot filter", "Leave likely bots out to get closer to real visitors."],
@@ -59,11 +59,11 @@ type TileProps = {
 function Tile({ title, text, wide, children }: TileProps) {
   return (
     <article className={wide ? "tile wide" : "tile"}>
-      <div className="tile-view">{children}</div>
       <div className="tile-text">
         <h3>{title}</h3>
         <p>{text}</p>
       </div>
+      {children}
     </article>
   );
 }
@@ -81,11 +81,11 @@ export default function Features() {
   return (
     <>
       <section className="facts" aria-label="Free without an account">
-        <ul className="home-wrap">
+        <ul>
           <FeatureList items={everyone} />
         </ul>
       </section>
-      <section id="features" className="home-wrap home-section">
+      <section id="features">
         <div className="section-head">
           <h2>Do more with a free account</h2>
           <p>
@@ -129,10 +129,10 @@ export default function Features() {
             </Tile>
             <Tile
               title="Where clicks come from"
-              text="See referring sites, devices, browsers and approximate locations."
+              text="See referring sites, devices, browsers and countries."
             >
               <div className="mini">
-                <Shares report={report} metric="cities" />
+                <Shares report={report} metric="countries" />
               </div>
             </Tile>
             <Tile
@@ -145,7 +145,7 @@ export default function Features() {
                   <div key={visit.time}>
                     <b>/s/{visit.code}</b>
                     <span>{nameFor("referrers", visit.referrer)}</span>
-                    <span>{visit.city}</span>
+                    <span>{visit.country}</span>
                     <span>{visit.device}</span>
                   </div>
                 ))}

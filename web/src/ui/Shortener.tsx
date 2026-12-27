@@ -1,28 +1,19 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import {
-  ArrowRight,
-  Link2,
-  X,
-  ChevronDown,
-  PenLine,
-  Clipboard,
-} from "lucide-react";
+import { ArrowRight, Clipboard, Link2, X } from "lucide-react";
 import { useStore } from "../state/store.ts";
+import { webAddress } from "../state/address.ts";
 import { shorten } from "../state/links.ts";
+import type { Link } from "../types.ts";
 import { errorMessage } from "../state/errors.ts";
+import Button from "./kit/Button.tsx";
+import TextField from "./kit/TextField.tsx";
 
 type ShortenerProps = {
-  /** Shows captions and keeps the optional alias field open. */
-  expanded?: boolean;
-  onCreated?: () => void;
+  onCreated?: (link: Link) => void;
 };
 
-export default function Shortener({
-  expanded = false,
-  onCreated,
-}: ShortenerProps) {
-  const [alias, setAlias] = useState(false);
+export default function Shortener({ onCreated }: ShortenerProps) {
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -30,18 +21,22 @@ export default function Shortener({
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
+    const address = webAddress(url);
+    if (!address) {
+      setError("Enter a web address, such as example.com/page.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
       const aliasValue = new FormData(form).get("alias");
-      await shorten({
-        url,
+      const link = await shorten({
+        url: address,
         alias: typeof aliasValue === "string" ? aliasValue : "",
       });
       form.reset();
       setUrl("");
-      setAlias(false);
-      onCreated?.();
+      if (link) onCreated?.(link);
     } catch (err: unknown) {
       setError(errorMessage(err));
     } finally {
@@ -60,75 +55,67 @@ export default function Shortener({
   }
   return (
     <form className="panel shortener" onSubmit={submit}>
-      {expanded && (
-        <span className="caption" aria-hidden="true">
-          Long URL
-        </span>
-      )}
+      <span className="caption" aria-hidden="true">
+        Long URL
+      </span>
       <div className="shortener-row">
-        <label className="field">
-          <Link2 />
-          <input
-            aria-label="Long URL"
-            required
-            type="url"
-            maxLength={4096}
-            placeholder="Paste a long URL"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-          />
-          {url ? (
-            <button
-              type="button"
-              aria-label="Clear URL"
-              title="Clear URL"
-              onClick={() => setUrl("")}
-            >
-              <X />
-            </button>
-          ) : (
-            <button
-              type="button"
-              aria-label="Paste from clipboard"
-              title="Paste"
-              onClick={paste}
-            >
-              <Clipboard />
-            </button>
-          )}
-        </label>
-        <button disabled={!ready || busy} className="primary">
-          {busy ? "Shortening…" : "Shorten link"} <ArrowRight />
-        </button>
-      </div>
-      {expanded ? (
-        <span className="caption" aria-hidden="true">
-          Custom alias <i>(optional)</i>
-        </span>
-      ) : (
-        <button
-          className="toggle"
-          type="button"
-          aria-expanded={alias}
-          onClick={() => setAlias(!alias)}
+        <TextField
+          size="lg"
+          icon={Link2}
+          aria-label="Long URL"
+          required
+          type="text"
+          inputMode="url"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={4096}
+          placeholder="Paste a long URL"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          end={
+            url ? (
+              <button
+                type="button"
+                aria-label="Clear URL"
+                title="Clear URL"
+                onClick={() => setUrl("")}
+              >
+                <X />
+              </button>
+            ) : (
+              <button
+                type="button"
+                aria-label="Paste from clipboard"
+                title="Paste"
+                onClick={paste}
+              >
+                <Clipboard />
+              </button>
+            )
+          }
+        />
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={!ready || busy}
         >
-          <PenLine />
-          Custom alias <ChevronDown className={alias ? "rotate-180" : ""} />
-        </button>
-      )}
-      {(expanded || alias) && (
-        <label className="field alias-field">
-          <span>{location.host}/s/</span>
-          <input
-            aria-label="Custom alias"
-            name="alias"
-            placeholder="your-name"
-            pattern="[a-zA-Z0-9_\-]{3,40}"
-            required={!expanded}
-            title="3 to 40 letters, numbers, underscores or hyphens"
-          />
-        </label>
-      )}
+          {busy ? "Shortening…" : "Shorten link"} <ArrowRight />
+        </Button>
+      </div>
+      <span className="caption" aria-hidden="true">
+        Custom alias <i>(optional)</i>
+      </span>
+      <TextField
+        className="alias-field"
+        size="lg"
+        prefix={location.host + "/s/"}
+        aria-label="Custom alias"
+        name="alias"
+        placeholder="your-name"
+        pattern="[a-zA-Z0-9_\-]{3,40}"
+        title="3 to 40 letters, numbers, underscores or hyphens"
+      />
       {error && <p role="alert">{error}</p>}
     </form>
   );

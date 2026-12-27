@@ -1,4 +1,4 @@
-// Package migrations bundles the SQL files with both Go commands.
+// Package migrations bundles the SQL files with the migrator command.
 package migrations
 
 import "embed"

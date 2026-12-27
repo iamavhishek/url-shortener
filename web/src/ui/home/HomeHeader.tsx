@@ -1,14 +1,10 @@
 import { Link2 } from "lucide-react";
-import type { MouseEvent } from "react";
-import type { AuthMode } from "../../types.ts";
+import { authPaths } from "../../state/route.ts";
+import PageLink from "../PageLink.tsx";
 
-type HomeHeaderProps = {
-  openAuth: (event: MouseEvent<HTMLButtonElement>, mode: AuthMode) => void;
-};
-
-export default function HomeHeader({ openAuth }: HomeHeaderProps) {
+export default function HomeHeader() {
   return (
-    <header className="home-wrap home-bar">
+    <header className="home-bar">
       <div className="wordmark">
         <span>
           <Link2 />
@@ -22,12 +18,12 @@ export default function HomeHeader({ openAuth }: HomeHeaderProps) {
         <a href="#questions">Questions</a>
       </nav>
       <div className="home-auth">
-        <button className="home-login" onClick={(e) => openAuth(e, "login")}>
+        <PageLink href={authPaths.login} variant="ghost">
           Log in
-        </button>
-        <button className="home-signup" onClick={(e) => openAuth(e, "register")}>
+        </PageLink>
+        <PageLink href={authPaths.register} variant="secondary">
           Sign up
-        </button>
+        </PageLink>
       </div>
     </header>
   );

@@ -1,0 +1,308 @@
+/* Pieces used by both the public home page and the dashboard. */
+.box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--control-h);
+  margin-bottom: 8px;
+}
+.box-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.box-head h2 svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-2);
+}
+.box-head > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-2);
+}
+.dash-modal .box-head h2 {
+  font-size: 16px;
+}
+.box-head p {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+/* Trend */
+.plot {
+  position: relative;
+  flex: 1 0 240px;
+  min-width: 0;
+  margin: 20px 8px 28px 44px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.gridline {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+.gridline span,
+.tick {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--text-2);
+}
+.gridline span {
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+.tick {
+  bottom: -24px;
+  transform: translateX(-50%);
+}
+.plot svg,
+.plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.plot svg {
+  overflow: visible;
+}
+.trend-area {
+  fill: var(--data);
+  opacity: 0.08;
+}
+.trend-line {
+  fill: none;
+  stroke: var(--data);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.plot input {
+  opacity: 0;
+  cursor: crosshair;
+}
+.plot:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.plot-marker {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--data);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.plot-marker span {
+  position: absolute;
+  bottom: 14px;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  background: var(--text);
+  color: var(--surface);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.endpoint {
+  box-shadow: 0 0 0 1px var(--data);
+}
+.no-traffic {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  padding: 4px 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+/* Guest link rows; home.css lays them out. */
+.link-main,
+.link-dest {
+  min-width: 0;
+}
+.link-main a {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.link-dest {
+  display: block;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+/* Dialogs and form panels */
+.dash-modal {
+  width: min(600px, 100% - 32px);
+}
+.dash-modal .panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.dash-modal .box-head {
+  margin-bottom: 16px;
+}
+.shortener-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.shortener-row .field {
+  flex: 1;
+}
+.shortener-row .primary {
+  flex-shrink: 0;
+}
+.alias-field {
+  margin-top: 12px;
+}
+.campaign {
+  display: grid;
+  gap: 12px;
+}
+.tagged {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--fill);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.campaign .primary {
+  justify-self: start;
+}
+
+.dash-modal:has(.qr) {
+  width: min(400px, 100% - 32px);
+}
+.qr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 14px;
+}
+.qr svg[role="img"] {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.qr-url {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.qr .dialog-note {
+  text-align: center;
+}
+.qr-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.qr-actions button {
+  padding: 0 8px;
+}
+
+@media (max-width: 740px) {
+  .plot {
+    flex-basis: 200px;
+    margin: 16px 6px 26px 36px;
+  }
+  /* iOS zooms the page when a focused text input is smaller than 16px. */
+  .shortener-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .shortener-row .field {
+    flex: none;
+  }
+  .shortener-row .primary {
+    width: 100%;
+  }
+}
+
+/* A link that was just created */
+.made {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 14px 12px 14px 16px;
+  border: 1px solid var(--positive-line);
+  border-radius: 8px;
+  background: var(--positive-soft);
+}
+.made > svg {
+  align-self: start;
+  width: 20px;
+  height: 20px;
+  color: var(--positive);
+}
+.made-text [role="status"] {
+  color: var(--positive);
+  font-size: 13px;
+  font-weight: 500;
+}
+.made-text a {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.made-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.made .icon-button:hover {
+  background: var(--positive-tint);
+}
+.made > [role="alert"] {
+  grid-column: 2 / -1;
+  margin: 0;
+}
+@media (max-width: 740px) {
+  .made {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+  .made-actions {
+    grid-column: 2;
+    margin-top: 6px;
+  }
+}
