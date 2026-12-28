@@ -1,4 +1,4 @@
-package com.yubarajdahal.snip
+package np.com.abhishekd.snip
 
 import io.flutter.embedding.android.FlutterActivity
 
